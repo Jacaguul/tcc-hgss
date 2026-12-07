@@ -11,6 +11,11 @@ import {
   deleteDoc
 } from 'firebase/firestore';
 
+function obterUserIdDoHeader(req) {
+  const headerUserId = req.headers['x-user-id'];
+  return typeof headerUserId === 'string' ? headerUserId.trim() : '';
+}
+
 export async function criarTime(req, res) {
   try {
     const { user_id, name, pokemons } = req.body;
@@ -59,6 +64,12 @@ export async function buscarTimesDoUsuario(req, res) {
 export async function buscarTimePorId(req, res) {
   try {
     const { id } = req.params;
+    const requesterUserId = obterUserIdDoHeader(req);
+
+    if (!requesterUserId) {
+      return res.status(401).json({ erro: 'Cabeçalho x-user-id não informado.' });
+    }
+
     const timeRef = doc(db, 'times', id);
     const snapshot = await getDoc(timeRef);
 
@@ -66,7 +77,13 @@ export async function buscarTimePorId(req, res) {
       return res.status(404).json({ erro: 'Time não encontrado.' });
     }
 
-    res.status(200).json({ id: snapshot.id, ...snapshot.data() });
+    const timeData = snapshot.data();
+
+    if (timeData.user_id !== requesterUserId) {
+      return res.status(403).json({ erro: 'Acesso negado: você não é o criador deste time.' });
+    }
+
+    res.status(200).json({ id: snapshot.id, ...timeData });
   } catch (error) {
     console.error(error);
     res.status(500).json({ erro: error.message });
@@ -77,12 +94,29 @@ export async function editarTime(req, res) {
   try {
     const { id } = req.params;
     const { name, pokemons } = req.body;
+    const requesterUserId = obterUserIdDoHeader(req);
+
+    if (!requesterUserId) {
+      return res.status(401).json({ erro: 'Cabeçalho x-user-id não informado.' });
+    }
 
     if (pokemons && pokemons.length > 6) {
       return res.status(400).json({ erro: 'Um time não pode ter mais de 6 Pokémons.' });
     }
 
     const timeRef = doc(db, 'times', id);
+    const snapshot = await getDoc(timeRef);
+
+    if (!snapshot.exists()) {
+      return res.status(404).json({ erro: 'Time não encontrado.' });
+    }
+
+    const timeData = snapshot.data();
+
+    if (timeData.user_id !== requesterUserId) {
+      return res.status(403).json({ erro: 'Acesso negado: apenas o criador pode editar este time.' });
+    }
+
     const updatePayload = {};
     if (typeof name === 'string' && name.trim()) {
       updatePayload.name = name.trim();
@@ -102,9 +136,26 @@ export async function editarTime(req, res) {
 export async function excluirTime(req, res) {
   try {
     const { id } = req.params;
-    const timeDocRef = doc(db, 'times', id);
-    await deleteDoc(timeDocRef);
+    const requesterUserId = obterUserIdDoHeader(req);
 
+    if (!requesterUserId) {
+      return res.status(401).json({ erro: 'Cabeçalho x-user-id não informado.' });
+    }
+
+    const timeRef = doc(db, 'times', id);
+    const snapshot = await getDoc(timeRef);
+
+    if (!snapshot.exists()) {
+      return res.status(404).json({ erro: 'Time não encontrado.' });
+    }
+
+    const timeData = snapshot.data();
+
+    if (timeData.user_id !== requesterUserId) {
+      return res.status(403).json({ erro: 'Acesso negado: apenas o criador pode excluir este time.' });
+    }
+
+    await deleteDoc(timeRef);
     res.status(200).json({ mensagem: 'Time excluído com sucesso!' });
   } catch (error) {
     console.error(error);

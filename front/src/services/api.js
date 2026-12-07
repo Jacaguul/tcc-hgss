@@ -1,8 +1,29 @@
-const API_BASE_URL = '/api';
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000/api';
+
+async function parseJsonResponse(response, url, fallbackError) {
+  const rawText = await response.text();
+  let data = null;
+
+  try {
+    data = rawText ? JSON.parse(rawText) : null;
+  } catch {
+    throw new Error(
+      `Resposta não-JSON em ${url} (HTTP ${response.status}). Verifique se o Express está rodando na porta 3000 e se a rota existe.`
+    );
+  }
+
+  if (!response.ok) {
+    throw new Error(data?.erro || data?.message || fallbackError);
+  }
+
+  return data;
+}
 
 export async function cadastrarUsuario(dadosUsuario) {
+  const url = `${API_BASE_URL}/usuarios`;
   try {
-    const response = await fetch(`${API_BASE_URL}/usuarios`, {
+    const response = await fetch(url, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -10,13 +31,7 @@ export async function cadastrarUsuario(dadosUsuario) {
       body: JSON.stringify(dadosUsuario),
     });
 
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.erro || 'Erro ao criar usuário');
-    }
-
-    return data;
+    return await parseJsonResponse(response, url, 'Erro ao criar usuário');
   } catch (error) {
     console.error('Erro no serviço de usuário:', error);
     throw error;
@@ -24,8 +39,9 @@ export async function cadastrarUsuario(dadosUsuario) {
 }
 
 export async function loginUsuario(credenciais) {
+  const url = `${API_BASE_URL}/login`;
   try {
-    const response = await fetch(`${API_BASE_URL}/login`, {
+    const response = await fetch(url, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -33,13 +49,7 @@ export async function loginUsuario(credenciais) {
       body: JSON.stringify(credenciais),
     });
 
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.erro || 'Erro ao realizar login');
-    }
-
-    return data;
+    return await parseJsonResponse(response, url, 'Erro ao realizar login');
   } catch (error) {
     console.error('Erro no serviço de login:', error);
     throw error;

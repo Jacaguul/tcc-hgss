@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-const API_URL = '/api';
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000/api';
 
 function getPokemonSprite(pokemon) {
   if (!pokemon) return null;
@@ -35,30 +35,35 @@ function getPokemonName(pokemon, index) {
 export default function Home() {
   const router = useRouter();
 
-  // Substitua pelo user_id autenticado da sessão/contexto do usuário no seu app
   const [userId, setUserId] = useState('');
   const [times, setTimes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [erro, setErro] = useState('');
 
-  // Estado do modal de criação de time
+  // Modal de criação de time
   const [modalCriarAberto, setModalCriarAberto] = useState(false);
   const [novoNomeTime, setNovoNomeTime] = useState('');
   const [criando, setCriando] = useState(false);
 
-  // Estado do modal de confirmação de exclusão
+  // Modal de confirmação de exclusão
   const [timeParaExcluir, setTimeParaExcluir] = useState(null);
   const [excluindo, setExcluindo] = useState(false);
 
   useEffect(() => {
     const storedUser =
       typeof window !== 'undefined'
-        ? JSON.parse(localStorage.getItem('hgss_user') || 'null')
+        ? JSON.parse(localStorage.getItem('usuario') || 'null')
         : null;
 
-    const activeUserId = storedUser?.uid || storedUser?.id || 'usuario-demo';
+    const activeUserId = storedUser?.id || storedUser?.uid || storedUser?.user_id || '';
+
+    if (!activeUserId) {
+      router.push('/');
+      return;
+    }
+
     setUserId(activeUserId);
-  }, []);
+  }, [router]);
 
   useEffect(() => {
     if (!userId) return;
@@ -102,7 +107,10 @@ export default function Home() {
     try {
       const res = await fetch(`${API_URL}/times`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-user-id': userId
+        },
         body: JSON.stringify({
           user_id: userId,
           name: novoNomeTime.trim(),
@@ -140,7 +148,10 @@ export default function Home() {
     setErro('');
     try {
       const res = await fetch(`${API_URL}/times/${encodeURIComponent(timeParaExcluir.id)}`, {
-        method: 'DELETE'
+        method: 'DELETE',
+        headers: {
+          'x-user-id': userId
+        }
       });
 
       const contentType = res.headers.get('content-type') || '';
