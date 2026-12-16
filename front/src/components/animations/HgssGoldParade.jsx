@@ -81,12 +81,12 @@ export default function HgssGoldParade({ timeOfDay = 'day' }) {
   return (
     <section
       aria-label="Animação do protagonista Gold caminhando com seus Pokémon"
-      className="relative z-10 w-full mt-auto pt-6 pb-2 overflow-hidden select-none pointer-events-none"
+      className="relative z-10 w-full mt-auto pt-1 pb-5 sm:pb-7 overflow-hidden select-none pointer-events-none"
     >
       {/* Walking Track */}
-      <div className="relative w-full h-36 sm:h-40 overflow-hidden">
+      <div className="relative w-full h-28 sm:h-32 overflow-hidden">
         <div
-          className={`hgss-parade-track absolute bottom-2 left-0 flex items-end gap-5 sm:gap-8 ${
+          className={`hgss-parade-track absolute bottom-3 left-0 flex items-end gap-5 sm:gap-8 ${
             isNight ? 'brightness-90' : 'brightness-100'
           }`}
         >

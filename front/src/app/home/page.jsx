@@ -247,11 +247,11 @@ export default function Home() {
       <HgssCityBackground timeOfDay={timeOfDay} />
 
       {/* Conteúdo Principal: Cabeçalho + Seleção de Times */}
-      <div className="relative z-10 mx-auto w-full max-w-5xl px-4 sm:px-6 pt-7 pb-4 space-y-7">
+      <div className="relative z-10 mx-auto w-full max-w-5xl px-4 sm:px-6 pt-4 pb-1 space-y-4">
         {/* Cabeçalho HGSS + Botão Dia/Noite */}
         <header className="hgss-window overflow-hidden">
-          <div className="hgss-window-header px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
+          <div className="hgss-window-header px-4 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
               <PixelPokeballSmall className="hgss-pokeball-wobble" />
               <span className="font-pixel-title text-xs sm:text-sm tracking-wider flex items-center gap-2">
                 <span className="text-[#fffdf5] drop-shadow-[2px_2px_0_#181622]">
@@ -268,7 +268,7 @@ export default function Home() {
             <button
               type="button"
               onClick={() => setTimeOfDay((prev) => (prev === 'day' ? 'night' : 'day'))}
-              className={`hgss-daynight-btn px-3.5 py-2 font-pixel-title text-[10px] sm:text-xs flex items-center gap-2 cursor-pointer ${
+              className={`hgss-daynight-btn px-3 py-1.5 font-pixel-title text-[10px] flex items-center gap-2 cursor-pointer ${
                 isNight
                   ? 'bg-[#1e3a8a] text-[#e0f2fe]'
                   : 'bg-[#f59e0b] text-[#fffbeb]'
@@ -280,19 +280,19 @@ export default function Home() {
             </button>
           </div>
 
-          <div className="px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-            <div>
-              <h1 className="font-pixel-title text-lg sm:text-2xl text-[#262432] tracking-wide">
+          <div className="px-4 sm:px-5 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5">
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+              <h1 className="font-pixel-title text-base sm:text-xl text-[#262432] tracking-wide">
                 MEUS TIMES
               </h1>
-              <p className="font-pixel-body text-xl sm:text-2xl text-[#524e63] mt-0.5">
+              <p className="font-pixel-body text-lg sm:text-xl text-[#524e63]">
                 Gerencie suas equipes de Johto &amp; Kanto
               </p>
             </div>
 
-            <div className="inline-flex items-center gap-2 self-start sm:self-center bg-[#ebe7d5] border-2 border-[#3c3a4d] px-3 py-1.5 shadow-[inset_2px_2px_0_#ffffff]">
-              <span className="inline-block w-2.5 h-2.5 bg-[#16a34a] border border-[#181622]" />
-              <span className="font-pixel-title text-[9px] sm:text-[10px] text-[#262432]">
+            <div className="inline-flex items-center gap-2 self-start sm:self-center bg-[#ebe7d5] border-2 border-[#3c3a4d] px-2.5 py-1 shadow-[inset_2px_2px_0_#ffffff]">
+              <span className="inline-block w-2 h-2 bg-[#16a34a] border border-[#181622]" />
+              <span className="font-pixel-title text-[8px] sm:text-[9px] text-[#262432]">
                 MÁX. 6 POKÉMON / TIME
               </span>
             </div>
@@ -311,16 +311,16 @@ export default function Home() {
 
         {/* Área principal: Botão Criar Time + Lista de Times */}
         {loading ? (
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {[1, 2, 3, 4].map((skeleton) => (
               <div
                 key={skeleton}
-                className="hgss-team-card h-48 animate-pulse opacity-80"
+                className="hgss-team-card h-38 animate-pulse opacity-80"
               />
             ))}
           </div>
         ) : (
-          <section className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {/* Botão / Card para criar um novo time */}
             <button
               type="button"
@@ -328,18 +328,18 @@ export default function Home() {
                 setNovoNomeTime('');
                 setModalCriarAberto(true);
               }}
-              className="hgss-create-card group flex min-h-48 flex-col items-center justify-center gap-3 p-6 text-center cursor-pointer"
+              className="hgss-create-card group flex min-h-[152px] flex-col items-center justify-center gap-2 p-4 text-center cursor-pointer"
             >
-              <span className="flex h-14 w-14 items-center justify-center bg-[#f59e0b] border-3 border-[#181622] shadow-[inset_0_3px_0_#fde047,0_4px_0_#181622] font-pixel-title text-2xl text-white transition-transform duration-200 group-hover:scale-110">
+              <span className="flex h-11 w-11 items-center justify-center bg-[#f59e0b] border-3 border-[#181622] shadow-[inset_0_3px_0_#fde047,0_4px_0_#181622] font-pixel-title text-xl text-white transition-transform duration-200 group-hover:scale-110">
                 +
               </span>
-              <span className="font-pixel-title text-xs sm:text-sm text-[#262432] tracking-wider flex items-center gap-2">
+              <span className="font-pixel-title text-xs text-[#262432] tracking-wider flex items-center gap-2">
                 <span className="hgss-cursor text-[#d97706] opacity-0 group-hover:opacity-100">
                   ▶
                 </span>
                 CRIAR NOVO TIME
               </span>
-              <span className="font-pixel-body text-xl text-[#575366]">
+              <span className="font-pixel-body text-lg text-[#575366] leading-tight">
                 Escolha um nome e monte sua equipe de Johto/Kanto
               </span>
             </button>
@@ -354,21 +354,21 @@ export default function Home() {
                   className="hgss-team-card flex flex-col justify-between overflow-hidden"
                 >
                   {/* Barra Superior do Card */}
-                  <div className="bg-[#ebe7d5] border-b-3 border-[#262432] px-4 py-2.5 flex items-center justify-between gap-3">
+                  <div className="bg-[#ebe7d5] border-b-3 border-[#262432] px-3.5 py-2 flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
                       <PixelPokeballSmall className="shrink-0" />
-                      <h2 className="font-pixel-title text-xs sm:text-sm text-[#262432] truncate">
+                      <h2 className="font-pixel-title text-[11px] sm:text-xs text-[#262432] truncate">
                         {time.name}
                       </h2>
                     </div>
-                    <span className="shrink-0 bg-[#262432] text-[#ffd53d] px-2 py-1 font-pixel-title text-[9px] border-2 border-[#181622]">
+                    <span className="shrink-0 bg-[#262432] text-[#ffd53d] px-2 py-0.5 font-pixel-title text-[8px] border-2 border-[#181622]">
                       {pokemons.length}/6
                     </span>
                   </div>
 
                   {/* Slots da Party (6 Pokémon) */}
-                  <div className="p-4 space-y-4">
-                    <div className="grid grid-cols-6 gap-2 bg-[#2b362e]/10 p-2.5 border-2 border-[#c9c3ad]">
+                  <div className="p-3 space-y-2.5">
+                    <div className="grid grid-cols-6 gap-1.5 bg-[#2b362e]/10 p-2 border-2 border-[#c9c3ad]">
                       {Array.from({ length: 6 }).map((_, idx) => {
                         const poke = pokemons[idx];
                         const spriteUrl = getPokemonSprite(poke);
@@ -377,17 +377,17 @@ export default function Home() {
                           <div
                             key={idx}
                             title={poke ? getPokemonName(poke, idx) : 'Slot vazio'}
-                            className="hgss-party-slot flex h-13 items-center justify-center"
+                            className="hgss-party-slot flex h-11 items-center justify-center"
                           >
                             {spriteUrl ? (
                               <img
                                 src={spriteUrl}
                                 alt={getPokemonName(poke, idx)}
-                                className="h-11 w-11 object-contain"
+                                className="h-9 w-9 object-contain"
                                 style={{ imageRendering: 'pixelated' }}
                               />
                             ) : (
-                              <span className="font-pixel-title text-[10px] text-[#7c8c78]">
+                              <span className="font-pixel-title text-[9px] text-[#7c8c78]">
                                 —
                               </span>
                             )}
@@ -397,18 +397,18 @@ export default function Home() {
                     </div>
 
                     {/* Ações: Editar e Excluir */}
-                    <div className="flex items-center justify-end gap-3 pt-1">
+                    <div className="flex items-center justify-end gap-2.5">
                       <button
                         type="button"
                         onClick={() => handleEditarTime(time.id)}
-                        className="hgss-btn-emerald px-4 py-2 font-pixel-title text-[10px] tracking-wider uppercase cursor-pointer"
+                        className="hgss-btn-emerald px-3.5 py-1.5 font-pixel-title text-[9px] tracking-wider uppercase cursor-pointer"
                       >
                         Editar
                       </button>
                       <button
                         type="button"
                         onClick={() => setTimeParaExcluir(time)}
-                        className="hgss-btn-danger px-4 py-2 font-pixel-title text-[10px] tracking-wider uppercase cursor-pointer"
+                        className="hgss-btn-danger px-3.5 py-1.5 font-pixel-title text-[9px] tracking-wider uppercase cursor-pointer"
                       >
                         Excluir
                       </button>

@@ -569,8 +569,11 @@ function EditTimeContent() {
   const [acessoNegado, setAcessoNegado] = useState(false);
 
   const [time, setTime] = useState(null);
+  const [teamName, setTeamName] = useState('');
+  const [editandoNome, setEditandoNome] = useState(false);
   const [slots, setSlots] = useState(Array(6).fill(null));
   const [activeSlotIndex, setActiveSlotIndex] = useState(null);
+  const [levelInputValue, setLevelInputValue] = useState('50');
   const [panelMode, setPanelMode] = useState(null); // 'picker' | 'editor'
   const [statViewMode, setStatViewMode] = useState('atual'); // 'atual' | 'base'
 
@@ -645,6 +648,7 @@ function EditTimeContent() {
         }
 
         setTime(data);
+        setTeamName(data?.name || '');
 
         const initialSlots = Array(6).fill(null);
         if (Array.isArray(data.pokemons)) {
@@ -728,6 +732,12 @@ function EditTimeContent() {
   }, [acessoNegado]);
 
   const activePokemon = activeSlotIndex !== null ? slots[activeSlotIndex] : null;
+
+  useEffect(() => {
+    if (activePokemon) {
+      setLevelInputValue(String(activePokemon.level || 50));
+    }
+  }, [activeSlotIndex, activePokemon?.id_api, activePokemon?.level]);
 
   // Carrega detalhes de movimentos HGSS (nível, TM/HM, ovo, tutor + egg moves das pré-evoluções) apenas quando o slot ativo ainda não os tem
   useEffect(() => {
@@ -1132,13 +1142,30 @@ function EditTimeContent() {
   }
 
   function handleLevelInput(rawValue) {
-    if (rawValue === '') {
-      updateActiveSlot({ level: 1 });
-      return;
-    }
-    const parsed = Number(rawValue);
+    const digitsOnly = String(rawValue).replace(/\D/g, '').slice(0, 3);
+    setLevelInputValue(digitsOnly);
+    if (digitsOnly === '') return;
+    const parsed = Number(digitsOnly);
     if (Number.isNaN(parsed)) return;
-    updateActiveSlot({ level: Math.max(1, Math.min(100, Math.floor(parsed))) });
+    const clamped = Math.max(1, Math.min(100, Math.floor(parsed)));
+    if (parsed > 100) setLevelInputValue(String(clamped));
+    updateActiveSlot({ level: clamped });
+  }
+
+  function handleLevelBlur() {
+    const parsed = Number(levelInputValue);
+    const clamped =
+      !levelInputValue || Number.isNaN(parsed)
+        ? 1
+        : Math.max(1, Math.min(100, Math.floor(parsed)));
+    setLevelInputValue(String(clamped));
+    updateActiveSlot({ level: clamped });
+  }
+
+  function handleLevelDirectSet(newLevel) {
+    const clamped = Math.max(1, Math.min(100, Math.floor(Number(newLevel) || 1)));
+    setLevelInputValue(String(clamped));
+    updateActiveSlot({ level: clamped });
   }
 
   function handleToggleMove(moveName) {
@@ -1215,6 +1242,12 @@ function EditTimeContent() {
 
   async function handleSaveTeam() {
     if (!timeId || !userId || savingTime || acessoNegado) return;
+    const trimmedName = teamName.trim();
+    if (!trimmedName) {
+      setErro('O nome do time não pode ficar vazio.');
+      return;
+    }
+
     setSavingTime(true);
     setErro('');
     setFeedback('');
@@ -1230,7 +1263,7 @@ function EditTimeContent() {
         },
         body: JSON.stringify({
           user_id: userId,
-          name: time?.name || 'Time HGSS',
+          name: trimmedName,
           pokemons: payloadPokemons
         })
       });
@@ -1246,6 +1279,9 @@ function EditTimeContent() {
         throw new Error(data.erro || 'Erro ao salvar alterações do time.');
       }
 
+      setTime((prev) => (prev ? { ...prev, name: trimmedName } : prev));
+      setTeamName(trimmedName);
+      setEditandoNome(false);
       setFeedback('Time salvo com sucesso!');
     } catch (err) {
       setErro(err.message);
@@ -1298,15 +1334,75 @@ function EditTimeContent() {
             >
               ← EXIT
             </button>
-            <div>
-              <p className="font-pixel-title text-[9px] sm:text-[10px] tracking-widest uppercase flex items-center gap-1.5 text-[#585450]">
+            <div className="flex-1 min-w-[200px]">
+              <label
+                htmlFor="team-name-input"
+                className="font-pixel-title text-[9px] sm:text-[10px] tracking-widest uppercase flex items-center gap-1.5 text-[#585450]"
+              >
                 <span>EDITOR •</span>
                 <span className="text-[#c27803]">HG</span>
                 <span className="text-[#475569]">SS</span>
-              </p>
-              <h1 className="font-pixel-title text-sm sm:text-lg text-[#262432] mt-1">
-                {acessoNegado ? 'ACESSO RESTRITO' : time?.name || 'EDITAR TIME'}
-              </h1>
+              </label>
+              {acessoNegado ? (
+                <h1 className="font-pixel-title text-sm sm:text-lg text-[#262432] mt-1">
+                  ACESSO RESTRITO
+                </h1>
+              ) : editandoNome ? (
+                <div className="mt-1 flex flex-wrap items-center gap-2">
+                  <input
+                    id="team-name-input"
+                    type="text"
+                    maxLength={40}
+                    autoFocus
+                    value={teamName}
+                    onChange={(e) => setTeamName(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && teamName.trim()) {
+                        setEditandoNome(false);
+                      } else if (e.key === 'Escape') {
+                        setTeamName(time?.name || '');
+                        setEditandoNome(false);
+                      }
+                    }}
+                    placeholder="Nome do time..."
+                    className="hgss-pc-control w-full max-w-xs sm:max-w-sm px-2.5 py-1 font-pixel-title text-xs sm:text-sm text-[#262432]"
+                  />
+                  <button
+                    type="button"
+                    disabled={!teamName.trim()}
+                    onClick={() => setEditandoNome(false)}
+                    title="Confirmar nome"
+                    className="hgss-btn-emerald px-2.5 py-1.5 font-pixel-title text-[9px] uppercase cursor-pointer disabled:opacity-40"
+                  >
+                    ✓
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTeamName(time?.name || '');
+                      setEditandoNome(false);
+                    }}
+                    title="Cancelar edição"
+                    className="hgss-pc-btn-cream px-2.5 py-1.5 font-pixel-title text-[9px] uppercase cursor-pointer"
+                  >
+                    ✕
+                  </button>
+                </div>
+              ) : (
+                <div className="mt-1 flex flex-wrap items-center gap-2.5">
+                  <h1 className="font-pixel-title text-sm sm:text-lg text-[#262432]">
+                    {teamName || time?.name || 'EDITAR TIME'}
+                  </h1>
+                  <button
+                    type="button"
+                    onClick={() => setEditandoNome(true)}
+                    title="Editar nome do time"
+                    className="hgss-pc-btn-cream px-2.5 py-1 font-pixel-title text-[8px] uppercase cursor-pointer"
+                  >
+                    ✎ Editar
+                  </button>
+                </div>
+              )}
             </div>
           </div>
 
@@ -1737,15 +1833,25 @@ function EditTimeContent() {
                       >
                         Nível (1–100)
                       </label>
-                      <input
-                        id="poke-level-input"
-                        type="number"
-                        min={1}
-                        max={100}
-                        value={activePokemon.level || 50}
-                        onChange={(e) => handleLevelInput(e.target.value)}
-                        className="hgss-pc-control w-20 px-2.5 py-1 text-right font-bold"
-                      />
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-pixel-title text-[10px] text-[#585450]">Lv.</span>
+                        <input
+                          id="poke-level-input"
+                          type="text"
+                          inputMode="numeric"
+                          pattern="[0-9]*"
+                          maxLength={3}
+                          value={levelInputValue}
+                          onFocus={(e) => e.target.select()}
+                          onChange={(e) => handleLevelInput(e.target.value)}
+                          onBlur={handleLevelBlur}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') e.currentTarget.blur();
+                          }}
+                          className="hgss-pc-control w-16 px-2 py-1 text-center font-pixel-title text-xs text-[#262432]"
+                          style={{ fontFamily: 'var(--font-pixel-title), monospace', fontSize: '0.75rem' }}
+                        />
+                      </div>
                     </div>
                     <input
                       aria-label="Controle deslizante de nível"
@@ -1753,7 +1859,7 @@ function EditTimeContent() {
                       min={1}
                       max={100}
                       value={activePokemon.level || 50}
-                      onChange={(e) => handleLevelInput(e.target.value)}
+                      onChange={(e) => handleLevelDirectSet(e.target.value)}
                       className="mt-3 w-full accent-[#e05058] cursor-pointer"
                     />
                   </div>
@@ -2160,11 +2266,13 @@ function EditTimeContent() {
                           style={
                             typeColor
                               ? {
-                                  borderColor: isChecked ? '#166534' : typeColor,
+                                  borderTopColor: isChecked ? '#16a34a' : typeColor,
+                                  borderRightColor: isChecked ? '#16a34a' : typeColor,
+                                  borderBottomColor: isChecked ? '#16a34a' : typeColor,
+                                  borderLeftColor: isChecked ? '#16a34a' : typeColor,
                                   borderLeftWidth: '6px',
-                                  borderLeftColor: typeColor,
                                   backgroundColor: isChecked
-                                    ? `${typeColor}36`
+                                    ? '#dcfce7'
                                     : `${typeColor}1a`
                                 }
                               : undefined
