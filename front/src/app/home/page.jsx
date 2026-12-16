@@ -2,6 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import HgssCityBackground from '@/components/backgrounds/HgssCityBackground';
+import HgssGoldParade from '@/components/animations/HgssGoldParade';
+import '@/styles/hgss.css';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000/api';
 
@@ -32,6 +35,67 @@ function getPokemonName(pokemon, index) {
   return `Pokémon ${index + 1}`;
 }
 
+function PixelSunIcon() {
+  return (
+    <svg viewBox="0 0 12 12" width="16" height="16" shapeRendering="crispEdges" aria-hidden="true">
+      <rect x="5" y="0" width="2" height="2" fill="#fef08a" />
+      <rect x="5" y="10" width="2" height="2" fill="#fef08a" />
+      <rect x="0" y="5" width="2" height="2" fill="#fef08a" />
+      <rect x="10" y="5" width="2" height="2" fill="#fef08a" />
+      <rect x="2" y="2" width="1" height="1" fill="#fde047" />
+      <rect x="9" y="2" width="1" height="1" fill="#fde047" />
+      <rect x="2" y="9" width="1" height="1" fill="#fde047" />
+      <rect x="9" y="9" width="1" height="1" fill="#fde047" />
+      <rect x="4" y="3" width="4" height="6" fill="#facc15" />
+      <rect x="3" y="4" width="6" height="4" fill="#facc15" />
+      <rect x="4" y="4" width="3" height="3" fill="#fef9c3" />
+    </svg>
+  );
+}
+
+function PixelMoonIcon() {
+  return (
+    <svg viewBox="0 0 12 12" width="16" height="16" shapeRendering="crispEdges" aria-hidden="true">
+      <rect x="4" y="1" width="4" height="1" fill="#e2e8f0" />
+      <rect x="2" y="2" width="4" height="2" fill="#f8fafc" />
+      <rect x="1" y="4" width="3" height="4" fill="#f8fafc" />
+      <rect x="2" y="8" width="4" height="2" fill="#e2e8f0" />
+      <rect x="4" y="10" width="5" height="1" fill="#cbd5e1" />
+      <rect x="7" y="9" width="3" height="1" fill="#cbd5e1" />
+      <rect x="9" y="2" width="1" height="1" fill="#fde047" />
+      <rect x="8" y="5" width="1" height="1" fill="#bae6fd" />
+    </svg>
+  );
+}
+
+function PixelPokeballSmall({ className = '' }) {
+  return (
+    <svg
+      viewBox="0 0 12 12"
+      width="18"
+      height="18"
+      shapeRendering="crispEdges"
+      className={className}
+      aria-hidden="true"
+    >
+      <rect x="4" y="1" width="4" height="1" fill="#181622" />
+      <rect x="2" y="2" width="2" height="1" fill="#181622" />
+      <rect x="8" y="2" width="2" height="1" fill="#181622" />
+      <rect x="1" y="3" width="1" height="6" fill="#181622" />
+      <rect x="10" y="3" width="1" height="6" fill="#181622" />
+      <rect x="2" y="9" width="2" height="1" fill="#181622" />
+      <rect x="8" y="9" width="2" height="1" fill="#181622" />
+      <rect x="4" y="10" width="4" height="1" fill="#181622" />
+      <rect x="4" y="2" width="4" height="1" fill="#ef4444" />
+      <rect x="2" y="3" width="8" height="2" fill="#ef4444" />
+      <rect x="2" y="5" width="8" height="2" fill="#181622" />
+      <rect x="2" y="7" width="8" height="2" fill="#ffffff" />
+      <rect x="4" y="9" width="4" height="1" fill="#e2e8f0" />
+      <rect x="5" y="5" width="2" height="2" fill="#ffffff" />
+    </svg>
+  );
+}
+
 export default function Home() {
   const router = useRouter();
 
@@ -39,6 +103,9 @@ export default function Home() {
   const [times, setTimes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [erro, setErro] = useState('');
+
+  // Alternância Dia / Noite do fundo da cidade
+  const [timeOfDay, setTimeOfDay] = useState('day');
 
   // Modal de criação de time
   const [modalCriarAberto, setModalCriarAberto] = useState(false);
@@ -109,13 +176,13 @@ export default function Home() {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'x-user-id': userId
+          'x-user-id': userId,
         },
         body: JSON.stringify({
           user_id: userId,
           name: novoNomeTime.trim(),
-          pokemons: []
-        })
+          pokemons: [],
+        }),
       });
 
       const data = await res.json();
@@ -150,8 +217,8 @@ export default function Home() {
       const res = await fetch(`${API_URL}/times/${encodeURIComponent(timeParaExcluir.id)}`, {
         method: 'DELETE',
         headers: {
-          'x-user-id': userId
-        }
+          'x-user-id': userId,
+        },
       });
 
       const contentType = res.headers.get('content-type') || '';
@@ -172,59 +239,107 @@ export default function Home() {
     }
   }
 
+  const isNight = timeOfDay === 'night';
+
   return (
-    <main className="min-h-screen bg-slate-950 text-slate-100 px-6 py-10">
-      <div className="mx-auto max-w-5xl space-y-8">
-        {/* Cabeçalho */}
-        <header className="flex flex-col gap-2 border-b border-slate-800 pb-6 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-amber-400">
-              HeartGold &amp; SoulSilver • Team Builder
-            </p>
-            <h1 className="text-3xl font-bold tracking-tight text-white">
-              Meus Times
-            </h1>
+    <main className="hgss-page relative min-h-screen w-full flex flex-col justify-between overflow-x-hidden">
+      {/* 16-bit Johto City Animated Background (Day / Night) */}
+      <HgssCityBackground timeOfDay={timeOfDay} />
+
+      {/* Conteúdo Principal: Cabeçalho + Seleção de Times */}
+      <div className="relative z-10 mx-auto w-full max-w-5xl px-4 sm:px-6 pt-7 pb-4 space-y-7">
+        {/* Cabeçalho HGSS + Botão Dia/Noite */}
+        <header className="hgss-window overflow-hidden">
+          <div className="hgss-window-header px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <PixelPokeballSmall className="hgss-pokeball-wobble" />
+              <span className="font-pixel-title text-xs sm:text-sm tracking-wider flex items-center gap-2">
+                <span className="text-[#fffdf5] drop-shadow-[2px_2px_0_#181622]">
+                  Team Builder
+                </span>
+                <span className="inline-flex">
+                  <span className="text-[#ffd53d] drop-shadow-[2px_2px_0_#5c1908]">HG</span>
+                  <span className="text-[#e2e8f0] drop-shadow-[2px_2px_0_#14233c]">SS</span>
+                </span>
+              </span>
+            </div>
+
+            {/* Botão de alternância Dia / Noite */}
+            <button
+              type="button"
+              onClick={() => setTimeOfDay((prev) => (prev === 'day' ? 'night' : 'day'))}
+              className={`hgss-daynight-btn px-3.5 py-2 font-pixel-title text-[10px] sm:text-xs flex items-center gap-2 cursor-pointer ${
+                isNight
+                  ? 'bg-[#1e3a8a] text-[#e0f2fe]'
+                  : 'bg-[#f59e0b] text-[#fffbeb]'
+              }`}
+              title="Alternar cenário entre Dia e Noite"
+            >
+              {isNight ? <PixelMoonIcon /> : <PixelSunIcon />}
+              <span>{isNight ? 'NOITE' : 'DIA'}</span>
+            </button>
           </div>
-          <p className="text-sm text-slate-400">
-            Máximo de 6 Pokémon por equipe
-          </p>
+
+          <div className="px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h1 className="font-pixel-title text-lg sm:text-2xl text-[#262432] tracking-wide">
+                MEUS TIMES
+              </h1>
+              <p className="font-pixel-body text-xl sm:text-2xl text-[#524e63] mt-0.5">
+                Gerencie suas equipes de Johto &amp; Kanto
+              </p>
+            </div>
+
+            <div className="inline-flex items-center gap-2 self-start sm:self-center bg-[#ebe7d5] border-2 border-[#3c3a4d] px-3 py-1.5 shadow-[inset_2px_2px_0_#ffffff]">
+              <span className="inline-block w-2.5 h-2.5 bg-[#16a34a] border border-[#181622]" />
+              <span className="font-pixel-title text-[9px] sm:text-[10px] text-[#262432]">
+                MÁX. 6 POKÉMON / TIME
+              </span>
+            </div>
+          </div>
         </header>
 
         {/* Mensagem de erro */}
         {erro && (
-          <div className="rounded-xl border border-red-500/40 bg-red-950/50 px-4 py-3 text-sm text-red-200">
-            {erro}
+          <div role="alert" className="hgss-error-box px-4 py-3 flex items-start gap-3">
+            <span className="font-pixel-title text-xs bg-[#dc2626] text-white px-1.5 py-0.5 border-2 border-[#7f1d1d] shrink-0">
+              !
+            </span>
+            <p className="font-pixel-body text-xl leading-tight">{erro}</p>
           </div>
         )}
 
-        {/* Área principal: Botão/Espaço Criar Time + Lista de Times */}
+        {/* Área principal: Botão Criar Time + Lista de Times */}
         {loading ? (
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             {[1, 2, 3, 4].map((skeleton) => (
               <div
                 key={skeleton}
-                className="h-40 animate-pulse rounded-2xl border border-slate-800 bg-slate-900/60"
+                className="hgss-team-card h-48 animate-pulse opacity-80"
               />
             ))}
           </div>
         ) : (
-          <section className="grid grid-cols-1 gap-5 md:grid-cols-2">
-            {/* Espaço / Botão para criar um novo time */}
+          <section className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            {/* Botão / Card para criar um novo time */}
             <button
               type="button"
               onClick={() => {
                 setNovoNomeTime('');
                 setModalCriarAberto(true);
               }}
-              className="group flex min-h-40 flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-amber-400/50 bg-slate-900/50 p-6 text-center transition hover:border-amber-400 hover:bg-amber-400/10 cursor-pointer"
+              className="hgss-create-card group flex min-h-48 flex-col items-center justify-center gap-3 p-6 text-center cursor-pointer"
             >
-              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-amber-400/15 text-2xl font-bold text-amber-400 transition group-hover:scale-105">
+              <span className="flex h-14 w-14 items-center justify-center bg-[#f59e0b] border-3 border-[#181622] shadow-[inset_0_3px_0_#fde047,0_4px_0_#181622] font-pixel-title text-2xl text-white transition-transform duration-200 group-hover:scale-110">
                 +
               </span>
-              <span className="text-base font-semibold text-white">
-                Criar Novo Time
+              <span className="font-pixel-title text-xs sm:text-sm text-[#262432] tracking-wider flex items-center gap-2">
+                <span className="hgss-cursor text-[#d97706] opacity-0 group-hover:opacity-100">
+                  ▶
+                </span>
+                CRIAR NOVO TIME
               </span>
-              <span className="text-xs text-slate-400">
+              <span className="font-pixel-body text-xl text-[#575366]">
                 Escolha um nome e monte sua equipe de Johto/Kanto
               </span>
             </button>
@@ -236,20 +351,24 @@ export default function Home() {
               return (
                 <article
                   key={time.id}
-                  className="flex flex-col justify-between gap-5 rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-sm transition hover:border-slate-700"
+                  className="hgss-team-card flex flex-col justify-between overflow-hidden"
                 >
-                  <div className="space-y-3">
-                    <div className="flex items-start justify-between gap-3">
-                      <h2 className="text-lg font-bold text-white break-words">
+                  {/* Barra Superior do Card */}
+                  <div className="bg-[#ebe7d5] border-b-3 border-[#262432] px-4 py-2.5 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <PixelPokeballSmall className="shrink-0" />
+                      <h2 className="font-pixel-title text-xs sm:text-sm text-[#262432] truncate">
                         {time.name}
                       </h2>
-                      <span className="shrink-0 rounded-full bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-300">
-                        {pokemons.length}/6
-                      </span>
                     </div>
+                    <span className="shrink-0 bg-[#262432] text-[#ffd53d] px-2 py-1 font-pixel-title text-[9px] border-2 border-[#181622]">
+                      {pokemons.length}/6
+                    </span>
+                  </div>
 
-                    {/* Mini ícones dos Pokémon */}
-                    <div className="grid grid-cols-6 gap-2 rounded-xl bg-slate-950/70 p-3 border border-slate-800/80">
+                  {/* Slots da Party (6 Pokémon) */}
+                  <div className="p-4 space-y-4">
+                    <div className="grid grid-cols-6 gap-2 bg-[#2b362e]/10 p-2.5 border-2 border-[#c9c3ad]">
                       {Array.from({ length: 6 }).map((_, idx) => {
                         const poke = pokemons[idx];
                         const spriteUrl = getPokemonSprite(poke);
@@ -258,39 +377,42 @@ export default function Home() {
                           <div
                             key={idx}
                             title={poke ? getPokemonName(poke, idx) : 'Slot vazio'}
-                            className="flex h-12 items-center justify-center rounded-lg bg-slate-900/90 border border-slate-800"
+                            className="hgss-party-slot flex h-13 items-center justify-center"
                           >
                             {spriteUrl ? (
                               <img
                                 src={spriteUrl}
                                 alt={getPokemonName(poke, idx)}
-                                className="h-9 w-9 object-contain pixelated"
+                                className="h-11 w-11 object-contain"
+                                style={{ imageRendering: 'pixelated' }}
                               />
                             ) : (
-                              <span className="text-xs text-slate-600">—</span>
+                              <span className="font-pixel-title text-[10px] text-[#7c8c78]">
+                                —
+                              </span>
                             )}
                           </div>
                         );
                       })}
                     </div>
-                  </div>
 
-                  {/* Ações: Editar e Excluir */}
-                  <div className="flex items-center justify-end gap-2 pt-1">
-                    <button
-                      type="button"
-                      onClick={() => handleEditarTime(time.id)}
-                      className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-500 cursor-pointer"
-                    >
-                      Editar
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setTimeParaExcluir(time)}
-                      className="rounded-lg border border-red-500/40 bg-red-950/40 px-4 py-2 text-sm font-semibold text-red-300 transition hover:bg-red-900/60 hover:text-white cursor-pointer"
-                    >
-                      Excluir
-                    </button>
+                    {/* Ações: Editar e Excluir */}
+                    <div className="flex items-center justify-end gap-3 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => handleEditarTime(time.id)}
+                        className="hgss-btn-emerald px-4 py-2 font-pixel-title text-[10px] tracking-wider uppercase cursor-pointer"
+                      >
+                        Editar
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setTimeParaExcluir(time)}
+                        className="hgss-btn-danger px-4 py-2 font-pixel-title text-[10px] tracking-wider uppercase cursor-pointer"
+                      >
+                        Excluir
+                      </button>
+                    </div>
                   </div>
                 </article>
               );
@@ -299,60 +421,77 @@ export default function Home() {
         )}
 
         {!loading && times.length === 0 && (
-          <p className="text-center text-sm text-slate-400">
-            Você ainda não possui times salvos. Clique em <strong>Criar Novo Time</strong> para começar.
-          </p>
+          <div className="hgss-window max-w-xl mx-auto px-5 py-4 text-center">
+            <p className="font-pixel-body text-2xl text-[#3c3a4d]">
+              Você ainda não possui times salvos. Clique em{' '}
+              <strong className="text-[#b45309]">CRIAR NOVO TIME</strong> para começar sua jornada!
+            </p>
+          </div>
         )}
       </div>
+
+      {/* Animação abaixo da seleção de times: Protagonista Gold caminhando com seus Pokémon */}
+      <HgssGoldParade timeOfDay={timeOfDay} />
 
       {/* Modal: Escolher nome e confirmar criação */}
       {modalCriarAberto && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-xl">
-            <h2 className="text-xl font-bold text-white">Novo Time HGSS</h2>
-            <p className="mt-1 text-sm text-slate-400">
-              Digite o nome do time para criá-lo e ir direto para a edição.
-            </p>
+          <div className="hgss-window w-full max-w-md overflow-hidden">
+            <div className="hgss-window-header px-4 py-3 flex items-center gap-2.5">
+              <PixelPokeballSmall className="hgss-pokeball-wobble" />
+              <h2 className="font-pixel-title text-xs sm:text-sm text-[#fffef5] drop-shadow-[2px_2px_0_#181622]">
+                NOVO TIME HGSS
+              </h2>
+            </div>
 
-            <form onSubmit={handleConfirmarCriacao} className="mt-5 space-y-4">
-              <div>
-                <label
-                  htmlFor="nome-time"
-                  className="block text-sm font-medium text-slate-200"
-                >
-                  Nome do time
-                </label>
-                <input
-                  id="nome-time"
-                  type="text"
-                  required
-                  maxLength={40}
-                  value={novoNomeTime}
-                  onChange={(e) => setNovoNomeTime(e.target.value)}
-                  placeholder="Ex.: Equipe Liga Johto"
-                  autoFocus
-                  className="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none"
-                />
-              </div>
+            <div className="p-5 sm:p-6">
+              <p className="font-pixel-body text-xl text-[#3c3a4d] leading-snug">
+                Digite o nome do time para criá-lo e ir direto para a edição.
+              </p>
 
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  disabled={criando}
-                  onClick={() => setModalCriarAberto(false)}
-                  className="rounded-lg border border-slate-700 px-4 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800 cursor-pointer"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  disabled={criando || !novoNomeTime.trim()}
-                  className="rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-amber-300 disabled:opacity-50 cursor-pointer"
-                >
-                  {criando ? 'Criando...' : 'Confirmar e Editar'}
-                </button>
-              </div>
-            </form>
+              <form onSubmit={handleConfirmarCriacao} className="mt-5 space-y-5">
+                <div>
+                  <label
+                    htmlFor="nome-time"
+                    className="font-pixel-title text-[10px] text-[#262432] mb-2 flex items-center gap-2 uppercase"
+                  >
+                    <span className="hgss-cursor text-[#d97706]">▶</span>
+                    Nome do time
+                  </label>
+                  <div className="hgss-input-wrap px-3 py-2">
+                    <input
+                      id="nome-time"
+                      type="text"
+                      required
+                      maxLength={40}
+                      value={novoNomeTime}
+                      onChange={(e) => setNovoNomeTime(e.target.value)}
+                      placeholder="Ex.: Equipe Liga Johto"
+                      autoFocus
+                      className="hgss-input select-text"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex justify-end gap-3 pt-2">
+                  <button
+                    type="button"
+                    disabled={criando}
+                    onClick={() => setModalCriarAberto(false)}
+                    className="hgss-btn-secondary px-4 py-2.5 font-pixel-title text-[10px] uppercase cursor-pointer disabled:opacity-50"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={criando || !novoNomeTime.trim()}
+                    className="hgss-btn-primary px-4 py-2.5 font-pixel-title text-[10px] uppercase cursor-pointer disabled:opacity-50"
+                  >
+                    {criando ? 'Criando...' : 'Confirmar'}
+                  </button>
+                </div>
+              </form>
+            </div>
           </div>
         </div>
       )}
@@ -360,31 +499,43 @@ export default function Home() {
       {/* Modal: Confirmação antes de excluir */}
       {timeParaExcluir && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-xl">
-            <h2 className="text-xl font-bold text-white">Excluir time</h2>
-            <p className="mt-2 text-sm text-slate-300">
-              Tem certeza de que deseja excluir o time{' '}
-              <strong className="text-white">&ldquo;{timeParaExcluir.name}&rdquo;</strong>? Essa
-              ação removerá o time permanentemente do banco de dados.
-            </p>
+          <div className="hgss-window w-full max-w-md overflow-hidden">
+            <div className="bg-[#b91c1c] border-b-3 border-[#262432] px-4 py-3 flex items-center gap-2.5 shadow-[inset_0_3px_0_rgba(255,255,255,0.25)]">
+              <span className="font-pixel-title text-xs bg-white text-[#b91c1c] px-1.5 py-0.5 border-2 border-[#181622]">
+                !
+              </span>
+              <h2 className="font-pixel-title text-xs sm:text-sm text-white drop-shadow-[2px_2px_0_#181622]">
+                EXCLUIR TIME
+              </h2>
+            </div>
 
-            <div className="mt-6 flex justify-end gap-2">
-              <button
-                type="button"
-                disabled={excluindo}
-                onClick={() => setTimeParaExcluir(null)}
-                className="rounded-lg border border-slate-700 px-4 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800 cursor-pointer"
-              >
-                Cancelar
-              </button>
-              <button
-                type="button"
-                disabled={excluindo}
-                onClick={handleConfirmarExclusao}
-                className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-500 disabled:opacity-50 cursor-pointer"
-              >
-                {excluindo ? 'Excluindo...' : 'Sim, excluir'}
-              </button>
+            <div className="p-5 sm:p-6">
+              <p className="font-pixel-body text-2xl text-[#262432] leading-snug">
+                Tem certeza de que deseja excluir o time{' '}
+                <strong className="text-[#b91c1c]">
+                  &ldquo;{timeParaExcluir.name}&rdquo;
+                </strong>
+                ? Essa ação removerá o time permanentemente.
+              </p>
+
+              <div className="mt-6 flex justify-end gap-3">
+                <button
+                  type="button"
+                  disabled={excluindo}
+                  onClick={() => setTimeParaExcluir(null)}
+                  className="hgss-btn-secondary px-4 py-2.5 font-pixel-title text-[10px] uppercase cursor-pointer disabled:opacity-50"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  disabled={excluindo}
+                  onClick={handleConfirmarExclusao}
+                  className="hgss-btn-danger px-4 py-2.5 font-pixel-title text-[10px] uppercase cursor-pointer disabled:opacity-50"
+                >
+                  {excluindo ? 'Excluindo...' : 'Sim, excluir'}
+                </button>
+              </div>
             </div>
           </div>
         </div>

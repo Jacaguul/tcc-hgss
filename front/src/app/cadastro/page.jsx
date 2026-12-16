@@ -1,11 +1,6 @@
-import Image from "next/image";
-import Link from "next/link";
-import UserForm from "@/app/components/UserForm.jsx";
+import UserForm from '@/components/auth/UserForm';
 
-export default function About() {
-  return (
-    <main className="">
-      <UserForm/>
-    </main>
-  );
+export default function CadastroPage() {
+  return <UserForm />;
 }
+  

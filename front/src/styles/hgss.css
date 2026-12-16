@@ -1,0 +1,1057 @@
+/* ==========================================================================
+   POKÉMON HEARTGOLD & SOULSILVER (GEN IV) PIXEL ART LOGIN STYLES
+   ========================================================================== */
+
+.hgss-page {
+  font-family: var(--font-pixel-body), monospace;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: grayscale;
+  font-smooth: never;
+}
+
+.font-pixel-title {
+  font-family: var(--font-pixel-title), monospace;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+}
+
+.font-pixel-body {
+  font-family: var(--font-pixel-body), monospace;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+}
+
+/* Subtle 16-bit / Nintendo DS pixel grid overlay */
+.hgss-ds-grid {
+  background-image:
+    linear-gradient(rgba(8, 12, 26, 0.11) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(8, 12, 26, 0.08) 1px, transparent 1px);
+  background-size: 3px 3px;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   ORIGINAL HO-OH & LUGIA 16-BIT SPRITE FLIGHT & AURAS
+   ========================================================================== */
+
+.hgss-legendary-hooh {
+  animation: hgss-hooh-soar 3.8s ease-in-out infinite;
+}
+
+.hgss-legendary-lugia {
+  animation: hgss-lugia-soar 4.2s ease-in-out infinite;
+}
+
+/* Flip Ho-Oh horizontally so it faces right toward Lugia */
+.hgss-sprite-hooh {
+  transform: scaleX(-1);
+  filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.65))
+    drop-shadow(0 6px 0 rgba(24, 14, 30, 0.35));
+}
+
+.hgss-sprite-lugia {
+  filter: drop-shadow(0 0 8px rgba(147, 197, 253, 0.7))
+    drop-shadow(0 6px 0 rgba(10, 18, 38, 0.4));
+}
+
+@keyframes hgss-hooh-soar {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0);
+  }
+  50% {
+    transform: translate3d(8px, -14px, 0);
+  }
+}
+
+@keyframes hgss-lugia-soar {
+  0%, 100% {
+    transform: translate3d(0px, -10px, 0);
+  }
+  50% {
+    transform: translate3d(-8px, 6px, 0);
+  }
+}
+
+/* ==========================================================================
+   TITLE: TEAM BUILDER HGSS
+   ========================================================================== */
+
+.hgss-title-wrap {
+  animation:
+    hgss-title-enter 0.65s cubic-bezier(0.22, 1, 0.36, 1) both,
+    hgss-float 3.2s ease-in-out 0.65s infinite;
+}
+
+.hgss-title-main {
+  color: #fffdf5;
+  text-shadow:
+    3px 0 0 #1b1929,
+    -3px 0 0 #1b1929,
+    0 3px 0 #1b1929,
+    0 -3px 0 #1b1929,
+    3px 3px 0 #1b1929,
+    -3px 3px 0 #1b1929,
+    3px -3px 0 #1b1929,
+    -3px -3px 0 #1b1929,
+    0 6px 0 #0d0c16,
+    4px 6px 0 #0d0c16;
+  letter-spacing: 0.06em;
+}
+
+/* HeartGold "HG" metallic pixel badge */
+.hgss-text-hg {
+  position: relative;
+  display: inline-block;
+  color: #ffd53d;
+  background: linear-gradient(
+    180deg,
+    #fff7b2 0%,
+    #ffd53d 32%,
+    #f59e0b 65%,
+    #d97706 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(3px 0 0 #5c1908)
+    drop-shadow(-3px 0 0 #5c1908)
+    drop-shadow(0 3px 0 #5c1908)
+    drop-shadow(0 -3px 0 #5c1908)
+    drop-shadow(0 5px 0 #260a03);
+  animation: hgss-gold-pulse 2s steps(4) infinite;
+}
+
+/* SoulSilver "SS" metallic pixel badge */
+.hgss-text-ss {
+  position: relative;
+  display: inline-block;
+  color: #e2e8f0;
+  background: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #e2e8f0 35%,
+    #94a3b8 68%,
+    #64748b 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(3px 0 0 #14233c)
+    drop-shadow(-3px 0 0 #14233c)
+    drop-shadow(0 3px 0 #14233c)
+    drop-shadow(0 -3px 0 #14233c)
+    drop-shadow(0 5px 0 #08101e);
+  animation: hgss-silver-pulse 2s steps(4) 1s infinite;
+}
+
+/* Decorative pixel underline bar under title */
+.hgss-title-bar {
+  height: 6px;
+  background: linear-gradient(
+    90deg,
+    #b45309 0%,
+    #ffd53d 25%,
+    #fff7b2 48%,
+    #ffffff 52%,
+    #cbd5e1 75%,
+    #475569 100%
+  );
+  box-shadow:
+    0 -2px 0 #1b1929,
+    0 2px 0 #1b1929,
+    -2px 0 0 #1b1929,
+    2px 0 0 #1b1929,
+    0 6px 0 rgba(13, 12, 22, 0.75);
+}
+
+/* ==========================================================================
+   GEN IV POKÉMON HGSS DIALOG / POKÉGEAR WINDOW
+   ========================================================================== */
+
+.hgss-window {
+  position: relative;
+  background: linear-gradient(180deg, #fcfaf0 0%, #f5f1e1 100%);
+  color: #262432;
+  border: 3px solid #262432;
+  box-shadow:
+    inset 0 0 0 3px #d9d1b6,
+    inset 0 0 0 6px #ffffff,
+    inset 0 3px 0 6px #fffef7,
+    0 0 0 3px #f8f5e6,
+    0 0 0 6px #181622,
+    8px 12px 0 4px rgba(10, 10, 20, 0.58);
+  animation: hgss-window-enter 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Top bar styled like 16-bit HGSS Pokégear / Trainer Card header */
+.hgss-window-header {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.04) 0px,
+      rgba(255, 255, 255, 0.04) 2px,
+      transparent 2px,
+      transparent 4px
+    ),
+    linear-gradient(
+      90deg,
+      #7c3a06 0%,
+      #c97b14 28%,
+      #e6a325 46%,
+      #4a628a 54%,
+      #33486e 76%,
+      #1e2c47 100%
+    );
+  border-bottom: 3px solid #262432;
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.3),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.28);
+}
+
+/* Recessed pixel input field with fluid hover & focus transitions */
+.hgss-input-wrap {
+  position: relative;
+  background-color: #ffffff;
+  border: 3px solid #3c3a4d;
+  box-shadow:
+    inset 3px 3px 0 #d4d0be,
+    inset -3px -3px 0 #f2efe2;
+  transition:
+    border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hgss-input-wrap:hover {
+  border-color: #6b6378;
+  background-color: #fffef9;
+}
+
+.hgss-input-wrap:focus-within {
+  border-color: #c27803;
+  background-color: #fffef5;
+  transform: translateY(-1px);
+  box-shadow:
+    inset 3px 3px 0 #fde68a,
+    inset -3px -3px 0 #fef3c7,
+    0 0 0 3px #f59e0b,
+    0 4px 12px rgba(245, 158, 11, 0.24);
+}
+
+.hgss-input {
+  width: 100%;
+  background: transparent;
+  color: #1f1d2b;
+  outline: none;
+  font-family: var(--font-pixel-body), monospace;
+  font-size: 1.45rem;
+  line-height: 1.2;
+  letter-spacing: 0.03em;
+}
+
+.hgss-input::placeholder {
+  color: #8f8b7d;
+}
+
+/* ==========================================================================
+   PIXEL BUTTONS (DS TOUCH-SCREEN STYLE)
+   ========================================================================== */
+
+.hgss-btn-primary {
+  position: relative;
+  overflow: hidden;
+  background-color: #e59a1a;
+  color: #fffef5;
+  border: 4px solid #262432;
+  box-shadow:
+    inset 0 4px 0 #ffd86b,
+    inset 0 -4px 0 #a86407,
+    inset 4px 0 0 #f5b93d,
+    inset -4px 0 0 #b8700b,
+    0 6px 0 #181622;
+  text-shadow: 2px 2px 0 #5c2d06;
+  transition:
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.2s ease,
+    filter 0.2s ease;
+}
+
+.hgss-btn-primary::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.38) 50%,
+    transparent 100%
+  );
+  transform: skewX(-20deg);
+  transition: left 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.hgss-btn-primary:hover:not(:disabled) {
+  background-color: #f4ae28;
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 4px 0 #ffea9c,
+    inset 0 -4px 0 #b8700b,
+    inset 4px 0 0 #ffc94d,
+    inset -4px 0 0 #c77b0e,
+    0 8px 0 #181622,
+    0 10px 18px rgba(245, 158, 11, 0.32);
+}
+
+.hgss-btn-primary:hover:not(:disabled)::after {
+  left: 140%;
+}
+
+.hgss-btn-primary:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow:
+    inset 0 4px 0 #b8700b,
+    inset 0 -2px 0 #ffd86b,
+    0 2px 0 #181622;
+}
+
+.hgss-btn-primary:disabled {
+  background-color: #9ca3af;
+  box-shadow:
+    inset 0 4px 0 #d1d5db,
+    inset 0 -4px 0 #6b7280,
+    0 4px 0 #181622;
+  text-shadow: 2px 2px 0 #374151;
+}
+
+/* Secondary / Mode Switcher Pixel Pill */
+.hgss-mode-btn {
+  border: 3px solid #181622;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.35),
+    0 3px 0 #181622;
+  transition:
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.hgss-mode-btn:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.35),
+    0 5px 0 #181622;
+}
+
+.hgss-mode-btn:active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 2px 0 rgba(0, 0, 0, 0.35),
+    0 1px 0 #181622;
+}
+
+/* Register Link Menu Item */
+.hgss-menu-link {
+  border: 3px solid #3c3a4d;
+  background-color: #ebe7d5;
+  box-shadow:
+    inset 0 3px 0 #ffffff,
+    inset 0 -3px 0 #c9c3ad;
+  transition:
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.hgss-menu-link:hover {
+  background-color: #e2ecf8;
+  border-color: #3b5998;
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 3px 0 #ffffff,
+    inset 0 -3px 0 #b0c4de,
+    0 4px 0 rgba(30, 58, 138, 0.22);
+}
+
+.hgss-menu-link:active {
+  transform: translateY(1px);
+}
+
+/* Error Dialog Box (Pokémon Warning Box) */
+.hgss-error-box {
+  background-color: #fee2e2;
+  border: 3px solid #991b1b;
+  color: #7f1d1d;
+  box-shadow:
+    inset 0 3px 0 #ffffff,
+    inset 0 -3px 0 #fca5a5,
+    4px 4px 0 rgba(127, 29, 29, 0.25);
+  animation: hgss-shake 0.32s steps(4) both;
+}
+
+/* Success Dialog Box (Pokémon Center / Recovery Box) */
+.hgss-success-box {
+  background-color: #dcfce7;
+  border: 3px solid #166534;
+  color: #14532d;
+  box-shadow:
+    inset 0 3px 0 #ffffff,
+    inset 0 -3px 0 #86efac,
+    4px 4px 0 rgba(20, 83, 45, 0.22);
+  animation: hgss-window-enter 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ==========================================================================
+   ANIMATED PIXEL CURSORS, SPARKLES & SPRITES
+   ========================================================================== */
+
+.hgss-cursor {
+  display: inline-block;
+  animation: hgss-cursor-bounce 0.75s ease-in-out infinite;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.hgss-blink {
+  animation: hgss-blink 0.9s steps(2) infinite;
+}
+
+.hgss-pokeball-wobble {
+  animation: hgss-pokeball-wobble 1.2s steps(4) infinite;
+}
+
+.hgss-pokeball-spin {
+  animation: hgss-pokeball-spin 0.6s steps(4) infinite;
+}
+
+.hgss-sparkle {
+  animation: hgss-sparkle 1.4s steps(3) infinite;
+}
+
+/* ==========================================================================
+   KEYFRAMES (STEPPED FOR AUTHENTIC RETRO PIXEL MOTION)
+   ========================================================================== */
+
+@keyframes hgss-title-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hgss-window-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes hgss-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes hgss-cursor-bounce {
+  0%, 100% {
+    transform: translateX(0px);
+  }
+  50% {
+    transform: translateX(4px);
+  }
+}
+
+@keyframes hgss-blink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+@keyframes hgss-shake {
+  0% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  50% { transform: translateX(6px); }
+  75% { transform: translateX(-4px); }
+  100% { transform: translateX(0); }
+}
+
+@keyframes hgss-pokeball-wobble {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-14deg); }
+  50% { transform: rotate(0deg); }
+  75% { transform: rotate(14deg); }
+}
+
+@keyframes hgss-pokeball-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes hgss-gold-pulse {
+  0%, 100% {
+    filter: drop-shadow(3px 0 0 #5c1908)
+      drop-shadow(-3px 0 0 #5c1908)
+      drop-shadow(0 3px 0 #5c1908)
+      drop-shadow(0 -3px 0 #5c1908)
+      drop-shadow(0 5px 0 #260a03)
+      brightness(1);
+  }
+  50% {
+    filter: drop-shadow(3px 0 0 #5c1908)
+      drop-shadow(-3px 0 0 #5c1908)
+      drop-shadow(0 3px 0 #5c1908)
+      drop-shadow(0 -3px 0 #5c1908)
+      drop-shadow(0 5px 0 #260a03)
+      brightness(1.22);
+  }
+}
+
+@keyframes hgss-silver-pulse {
+  0%, 100% {
+    filter: drop-shadow(3px 0 0 #14233c)
+      drop-shadow(-3px 0 0 #14233c)
+      drop-shadow(0 3px 0 #14233c)
+      drop-shadow(0 -3px 0 #14233c)
+      drop-shadow(0 5px 0 #08101e)
+      brightness(1);
+  }
+  50% {
+    filter: drop-shadow(3px 0 0 #14233c)
+      drop-shadow(-3px 0 0 #14233c)
+      drop-shadow(0 3px 0 #14233c)
+      drop-shadow(0 -3px 0 #14233c)
+      drop-shadow(0 5px 0 #08101e)
+      brightness(1.22);
+  }
+}
+
+@keyframes hgss-sparkle {
+  0%, 100% {
+    opacity: 0.25;
+    transform: scale(0.75);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+/* ==========================================================================
+   HOME / MEUS TIMES — 16-BIT HGSS PARTY CARDS, BUTTONS & GOLD PARADE
+   ========================================================================== */
+
+.hgss-team-card {
+  position: relative;
+  background: linear-gradient(180deg, #fcfaf0 0%, #f3efe0 100%);
+  color: #262432;
+  border: 3px solid #262432;
+  box-shadow:
+    inset 0 0 0 3px #d9d1b6,
+    inset 0 0 0 6px #ffffff,
+    0 0 0 3px #f8f5e6,
+    0 0 0 6px #181622,
+    6px 10px 0 3px rgba(10, 12, 24, 0.45);
+  transition:
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hgss-team-card:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    inset 0 0 0 3px #e5c673,
+    inset 0 0 0 6px #ffffff,
+    0 0 0 3px #fffbeb,
+    0 0 0 6px #181622,
+    8px 14px 0 3px rgba(10, 12, 24, 0.52);
+}
+
+/* Create New Team Dashed Card */
+.hgss-create-card {
+  position: relative;
+  background: rgba(252, 250, 240, 0.88);
+  color: #262432;
+  border: 3px dashed #c27803;
+  box-shadow:
+    0 0 0 3px rgba(24, 22, 34, 0.85),
+    6px 10px 0 2px rgba(10, 12, 24, 0.42);
+  transition:
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hgss-create-card:hover {
+  background: rgba(255, 253, 242, 0.96);
+  border-color: #f59e0b;
+  transform: translateY(-4px);
+  box-shadow:
+    0 0 0 3px #181622,
+    8px 14px 0 3px rgba(10, 12, 24, 0.52),
+    0 0 18px rgba(251, 191, 36, 0.35);
+}
+
+.hgss-create-card:active {
+  transform: translateY(1px);
+}
+
+/* Party Slot (HGSS Party Menu Green/Slate Box) */
+.hgss-party-slot {
+  background: linear-gradient(180deg, #e2ebd8 0%, #cddbc0 100%);
+  border: 2px solid #3c4a3e;
+  box-shadow:
+    inset 2px 2px 0 #f4f9ef,
+    inset -2px -2px 0 #a9bd9b;
+  transition:
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.16s ease,
+    background 0.16s ease;
+}
+
+.hgss-party-slot:hover {
+  transform: translateY(-2px);
+  border-color: #c27803;
+  background: linear-gradient(180deg, #fef9c3 0%, #fde68a 100%);
+}
+
+/* Emerald Edit Button */
+.hgss-btn-emerald {
+  position: relative;
+  background-color: #16a34a;
+  color: #ffffff;
+  border: 3px solid #181622;
+  box-shadow:
+    inset 0 3px 0 #4ade80,
+    inset 0 -3px 0 #15803d,
+    0 4px 0 #181622;
+  text-shadow: 2px 2px 0 #14532d;
+  transition:
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.18s ease;
+}
+
+.hgss-btn-emerald:hover:not(:disabled) {
+  background-color: #22c55e;
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 3px 0 #86efac,
+    inset 0 -3px 0 #16a34a,
+    0 6px 0 #181622;
+}
+
+.hgss-btn-emerald:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 3px 0 #15803d,
+    0 2px 0 #181622;
+}
+
+/* Crimson Danger / Delete Button */
+.hgss-btn-danger {
+  position: relative;
+  background-color: #dc2626;
+  color: #ffffff;
+  border: 3px solid #181622;
+  box-shadow:
+    inset 0 3px 0 #f87171,
+    inset 0 -3px 0 #991b1b,
+    0 4px 0 #181622;
+  text-shadow: 2px 2px 0 #7f1d1d;
+  transition:
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.18s ease;
+}
+
+.hgss-btn-danger:hover:not(:disabled) {
+  background-color: #ef4444;
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 3px 0 #fca5a5,
+    inset 0 -3px 0 #b91c1c,
+    0 6px 0 #181622;
+}
+
+.hgss-btn-danger:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 3px 0 #991b1b,
+    0 2px 0 #181622;
+}
+
+/* Neutral Cancel / Secondary Pixel Button */
+.hgss-btn-secondary {
+  position: relative;
+  background-color: #e5e1ce;
+  color: #262432;
+  border: 3px solid #181622;
+  box-shadow:
+    inset 0 3px 0 #ffffff,
+    inset 0 -3px 0 #bfb9a3,
+    0 4px 0 #181622;
+  transition:
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.18s ease;
+}
+
+.hgss-btn-secondary:hover:not(:disabled) {
+  background-color: #f3f0e2;
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 3px 0 #ffffff,
+    inset 0 -3px 0 #cfc8b2,
+    0 6px 0 #181622;
+}
+
+.hgss-btn-secondary:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 3px 0 #bfb9a3,
+    0 2px 0 #181622;
+}
+
+/* Day / Night Toggle Button */
+.hgss-daynight-btn {
+  border: 3px solid #181622;
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.3),
+    0 4px 0 #181622;
+  transition:
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+
+.hgss-daynight-btn:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.48),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.3),
+    0 6px 0 #181622;
+}
+
+.hgss-daynight-btn:active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 2px 0 rgba(0, 0, 0, 0.35),
+    0 2px 0 #181622;
+}
+
+/* ==========================================================================
+   GOLD + FOLLOWING POKÉMON PARADE ANIMATION
+   ========================================================================== */
+
+.hgss-parade-track {
+  will-change: transform;
+  animation: hgss-parade-march 22s linear infinite;
+}
+
+.hgss-walk-hop {
+  animation: hgss-walk-hop 0.42s ease-in-out infinite;
+}
+
+.hgss-emote-bubble {
+  animation: hgss-emote-pop 3.6s ease-in-out infinite;
+}
+
+@keyframes hgss-parade-march {
+  0% {
+    transform: translate3d(-105%, 0, 0);
+  }
+  100% {
+    transform: translate3d(105vw, 0, 0);
+  }
+}
+
+@keyframes hgss-walk-hop {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes hgss-emote-pop {
+  0%, 58%, 100% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.8);
+  }
+  68%, 88% {
+    opacity: 1;
+    transform: translateY(0px) scale(1);
+  }
+}
+
+/* ==========================================================================
+   EDIT-TIME — POKÉMON HGSS PC STORAGE SYSTEM (INSPIRED BY REFERENCIA.JPG)
+   ========================================================================== */
+
+/* Classic HGSS PC Cobalt Blue Striped Background */
+.hgss-pc-bg {
+  background-color: #2b82de;
+  background-image: repeating-linear-gradient(
+    90deg,
+    #2b82de 0px,
+    #2b82de 10px,
+    #2273cc 10px,
+    #2273cc 20px
+  );
+}
+
+/* Main Cream PC Window (matching referencia.jpg top & bottom panels) */
+.hgss-pc-panel {
+  background-color: #f8f4e0;
+  color: #383430;
+  border: 3px solid #585450;
+  box-shadow:
+    inset 0 3px 0 #ffffff,
+    inset 0 -3px 0 #d4ccb4,
+    0 0 0 2px #f8f4e0,
+    0 0 0 5px #383430,
+    6px 8px 0 3px rgba(15, 36, 72, 0.35);
+}
+
+/* Top Bar ("Move Pokémon" style bar) */
+.hgss-pc-topbar {
+  background-color: #f8f4e0;
+  color: #383430;
+  border: 3px solid #585450;
+  box-shadow:
+    inset 0 3px 0 #ffffff,
+    inset 0 -3px 0 #ccc4ac,
+    0 4px 0 rgba(15, 36, 72, 0.35);
+}
+
+/* Stacked Cream / Warm Stone Info Strips (NATURE / ABILITY / ITEM style) */
+.hgss-pc-strip {
+  background-color: #ebe5cf;
+  border: 2px solid #9c9480;
+  box-shadow: inset 0 2px 0 #f8f4e0;
+}
+
+.hgss-pc-subpanel {
+  background-color: #f2ecd6;
+  border: 3px solid #787266;
+  box-shadow:
+    inset 0 2px 0 #ffffff,
+    inset 0 -2px 0 #d4ccb4;
+}
+
+/* PC Box Scenic Meadow Header Banner ("BOX 3" style) */
+.hgss-pc-box-banner {
+  background:
+    linear-gradient(180deg, #88d8f8 0%, #c0ecff 46%, #58b848 46%, #449c38 100%);
+  border: 3px solid #585450;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.65),
+    inset 0 -3px 0 rgba(24, 72, 24, 0.35);
+  text-shadow:
+    2px 0 0 #263820,
+    -2px 0 0 #263820,
+    0 2px 0 #263820,
+    0 -2px 0 #263820;
+}
+
+/* Iconic HGSS Green Meadow Grass PC Box Wallpaper */
+.hgss-pc-box-grass {
+  background-color: #88d068;
+  background-image:
+    radial-gradient(#70b850 1.5px, transparent 1.5px),
+    radial-gradient(#a0e07c 1.5px, transparent 1.5px);
+  background-size: 20px 20px;
+  background-position: 0 0, 10px 10px;
+  border: 3px solid #585450;
+  box-shadow:
+    inset 0 4px 0 rgba(48, 108, 36, 0.25),
+    inset 0 -4px 0 rgba(255, 255, 255, 0.25);
+}
+
+/* PC Box Cell inside the Green Meadow */
+.hgss-pc-box-cell {
+  background-color: rgba(248, 244, 224, 0.88);
+  border: 2px solid #587848;
+  box-shadow:
+    inset 0 2px 0 #ffffff,
+    0 3px 0 rgba(36, 72, 28, 0.28);
+  transition:
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.16s ease,
+    background-color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+.hgss-pc-box-cell:hover {
+  transform: translateY(-3px);
+  background-color: #fffef5;
+  border-color: #e05058;
+  box-shadow:
+    inset 0 2px 0 #ffffff,
+    0 0 0 2px #e05058,
+    0 6px 0 rgba(36, 72, 28, 0.35);
+}
+
+/* Team Party Slot Card in PC Editor */
+.hgss-pc-slot {
+  background: linear-gradient(180deg, #fcfaf0 0%, #eee8d2 100%);
+  color: #383430;
+  border: 3px solid #585450;
+  box-shadow:
+    inset 0 3px 0 #ffffff,
+    inset 0 -3px 0 #cec6ae,
+    0 4px 0 rgba(15, 36, 72, 0.32);
+  transition:
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.hgss-pc-slot:hover {
+  transform: translateY(-3px);
+  border-color: #e05058;
+  box-shadow:
+    inset 0 3px 0 #ffffff,
+    inset 0 -3px 0 #cec6ae,
+    0 0 0 2px #f8f4e0,
+    0 7px 0 rgba(15, 36, 72, 0.4);
+}
+
+.hgss-pc-slot-active {
+  border-color: #d03840;
+  background: linear-gradient(180deg, #fffef5 0%, #fce8e6 100%);
+  box-shadow:
+    inset 0 3px 0 #ffffff,
+    inset 0 -3px 0 #f4b8b8,
+    0 0 0 3px #f8f4e0,
+    0 0 0 6px #d03840,
+    0 7px 0 rgba(15, 36, 72, 0.42);
+}
+
+/* Empty Team Slot */
+.hgss-pc-slot-empty {
+  background-color: rgba(248, 244, 224, 0.78);
+  color: #4a4640;
+  border: 3px dashed #585450;
+  box-shadow: 0 4px 0 rgba(15, 36, 72, 0.25);
+  transition:
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.hgss-pc-slot-empty:hover {
+  transform: translateY(-3px);
+  background-color: rgba(255, 253, 242, 0.96);
+  border-color: #e05058;
+}
+
+/* Iconic Coral-Red PC Action Button ("MOVE" button in referencia.jpg) */
+.hgss-pc-btn-red {
+  background-color: #e05058;
+  color: #ffffff;
+  border: 3px solid #583034;
+  box-shadow:
+    inset 0 3px 0 #f4848a,
+    inset 0 -3px 0 #b03038,
+    0 4px 0 rgba(24, 22, 34, 0.5);
+  text-shadow: 2px 2px 0 #781c24;
+  transition:
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.18s ease;
+}
+
+.hgss-pc-btn-red:hover:not(:disabled) {
+  background-color: #ee6068;
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 3px 0 #ffa0a6,
+    inset 0 -3px 0 #c03840,
+    0 6px 0 rgba(24, 22, 34, 0.55);
+}
+
+.hgss-pc-btn-red:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 3px 0 #b03038,
+    0 2px 0 rgba(24, 22, 34, 0.5);
+}
+
+/* Iconic Cream/Ivory PC Menu Button ("SUMMARY / EXIT" buttons in referencia.jpg) */
+.hgss-pc-btn-cream {
+  background-color: #f8f4e0;
+  color: #383430;
+  border: 3px solid #585450;
+  box-shadow:
+    inset 0 3px 0 #ffffff,
+    inset 0 -3px 0 #cbc3ab,
+    0 4px 0 rgba(24, 22, 34, 0.4);
+  transition:
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.18s ease;
+}
+
+.hgss-pc-btn-cream:hover:not(:disabled) {
+  background-color: #fffef5;
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 3px 0 #ffffff,
+    inset 0 -3px 0 #dbd3bb,
+    0 6px 0 rgba(24, 22, 34, 0.45);
+}
+
+.hgss-pc-btn-cream:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 3px 0 #cbc3ab,
+    0 2px 0 rgba(24, 22, 34, 0.4);
+}
+
+/* PC Input & Select Controls */
+.hgss-pc-control {
+  background-color: #ffffff;
+  color: #262432;
+  border: 2px solid #686258;
+  box-shadow: inset 2px 2px 0 #ddd6be;
+  font-family: var(--font-pixel-body), monospace;
+  font-size: 1.25rem;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.hgss-pc-control:focus {
+  outline: none;
+  border-color: #d03840;
+  box-shadow:
+    inset 2px 2px 0 #fde2e2,
+    0 0 0 2px rgba(224, 80, 88, 0.35);
+}
