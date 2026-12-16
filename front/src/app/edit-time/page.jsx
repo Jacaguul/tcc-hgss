@@ -575,6 +575,7 @@ function EditTimeContent() {
   const [activeSlotIndex, setActiveSlotIndex] = useState(null);
   const [levelInputValue, setLevelInputValue] = useState('50');
   const [panelMode, setPanelMode] = useState(null); // 'picker' | 'editor'
+  const [editorTab, setEditorTab] = useState('geral'); // 'geral' | 'status' | 'ataques'
   const [statViewMode, setStatViewMode] = useState('atual'); // 'atual' | 'base'
 
   const [abilityDescriptions, setAbilityDescriptions] = useState({});
@@ -1110,6 +1111,7 @@ function EditTimeContent() {
       });
       setMoveSearch('');
       setMoveMethodFilter('all');
+      setEditorTab('geral');
       setPanelMode('editor');
     } catch (err) {
       setErro(err.message);
@@ -1302,53 +1304,74 @@ function EditTimeContent() {
   const activeNatureInfo = NATURE_MAP[activeNatureName] || { plus: null, minus: null };
   const activeGeneration = activePokemon ? getGenerationByDex(activePokemon.id_api) : 'generation-iv';
 
+  function closeOverlay() {
+    setPanelMode(null);
+    setActiveSlotIndex(null);
+  }
+
+  useEffect(() => {
+    function handleKeyDown(e) {
+      if (e.key === 'Escape' && !editandoNome && panelMode) {
+        closeOverlay();
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [editandoNome, panelMode]);
+
   if (loadingTime) {
     return (
-      <main className="hgss-page relative min-h-screen p-6 sm:p-8">
+      <main className="hgss-page relative h-dvh w-full overflow-hidden flex flex-col p-4 sm:p-6">
         <HgssPcBackground />
-        <div className="relative z-10 mx-auto max-w-7xl animate-pulse space-y-6">
-          <div className="hgss-pc-topbar h-16" />
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="hgss-pc-slot h-52 opacity-85" />
-            ))}
+        <div className="relative z-10 mx-auto w-full max-w-7xl flex-1 flex flex-col justify-between gap-4 animate-pulse">
+          <div className="hgss-pc-topbar h-16 shrink-0" />
+          <div className="flex-1 flex items-center">
+            <div className="w-full grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <div key={i} className="hgss-pc-slot h-44 sm:h-64 opacity-85" />
+              ))}
+            </div>
           </div>
+          <div className="h-8" />
         </div>
       </main>
     );
   }
 
+  const filledCount = slots.filter(Boolean).length;
+
   return (
-    <main className="hgss-page relative min-h-screen px-4 py-6 sm:px-8 sm:py-8 overflow-x-hidden">
+    <main className="hgss-page relative h-dvh w-full overflow-hidden flex flex-col px-3 py-3 sm:px-6 sm:py-5">
       {/* Fundo animado 16-bit minimalista do PC de Bill (HGSS) */}
       <HgssPcBackground />
 
-      <div className="relative z-10 mx-auto max-w-7xl space-y-5 sm:space-y-7">
-        {/* TOP PC COMMAND BAR ("Move Pokémon" style from referencia.jpg) */}
-        <header className="hgss-pc-topbar px-3.5 py-3 sm:px-6 sm:py-3.5 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3 sm:gap-4">
+      {/* HERO CONTAINER (ZERO SCROLL NA PÁGINA PRINCIPAL) */}
+      <div className="relative z-10 mx-auto w-full max-w-7xl flex-1 min-h-0 flex flex-col justify-between gap-3 sm:gap-5">
+        {/* TOP PC COMMAND BAR */}
+        <header className="hgss-pc-topbar shrink-0 px-3.5 py-2.5 sm:px-5 sm:py-3 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2.5 sm:gap-4">
           <div className="flex flex-wrap items-center gap-2.5 sm:gap-4 min-w-0">
             <button
               type="button"
               onClick={() => router.push('/home')}
-              className="hgss-pc-btn-cream px-3 py-2 font-pixel-title text-[9px] sm:text-[10px] uppercase cursor-pointer shrink-0"
+              className="hgss-pc-btn-cream px-3 py-1.5 sm:py-2 font-pixel-title text-[9px] sm:text-[10px] uppercase cursor-pointer shrink-0"
             >
               ← EXIT
             </button>
             <div className="flex-1 min-w-0">
               <label
                 htmlFor="team-name-input"
-                className="font-pixel-title text-[9px] sm:text-[10px] tracking-widest uppercase flex items-center gap-1.5 text-[#585450]"
+                className="font-pixel-title text-[8px] sm:text-[9px] tracking-widest uppercase flex items-center gap-1.5 text-[#585450]"
               >
                 <span>EDITOR •</span>
                 <span className="text-[#c27803]">HG</span>
                 <span className="text-[#475569]">SS</span>
               </label>
               {acessoNegado ? (
-                <h1 className="font-pixel-title text-sm sm:text-lg text-[#262432] mt-1">
+                <h1 className="font-pixel-title text-xs sm:text-base text-[#262432] mt-0.5">
                   ACESSO RESTRITO
                 </h1>
               ) : editandoNome ? (
-                <div className="mt-1 flex flex-wrap items-center gap-2">
+                <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
                   <input
                     id="team-name-input"
                     type="text"
@@ -1365,14 +1388,14 @@ function EditTimeContent() {
                       }
                     }}
                     placeholder="Nome do time..."
-                    className="hgss-pc-control w-full max-w-xs sm:max-w-sm px-2.5 py-1 font-pixel-title text-xs sm:text-sm text-[#262432]"
+                    className="hgss-pc-control w-full max-w-[200px] sm:max-w-xs px-2 py-0.5 font-pixel-title text-xs text-[#262432]"
                   />
                   <button
                     type="button"
                     disabled={!teamName.trim()}
                     onClick={() => setEditandoNome(false)}
                     title="Confirmar nome"
-                    className="hgss-btn-emerald px-2.5 py-1.5 font-pixel-title text-[9px] uppercase cursor-pointer disabled:opacity-40"
+                    className="hgss-btn-emerald px-2 py-1 font-pixel-title text-[8px] uppercase cursor-pointer disabled:opacity-40"
                   >
                     ✓
                   </button>
@@ -1383,21 +1406,21 @@ function EditTimeContent() {
                       setEditandoNome(false);
                     }}
                     title="Cancelar edição"
-                    className="hgss-pc-btn-cream px-2.5 py-1.5 font-pixel-title text-[9px] uppercase cursor-pointer"
+                    className="hgss-pc-btn-cream px-2 py-1 font-pixel-title text-[8px] uppercase cursor-pointer"
                   >
                     ✕
                   </button>
                 </div>
               ) : (
-                <div className="mt-1 flex flex-wrap items-center gap-2.5">
-                  <h1 className="font-pixel-title text-sm sm:text-lg text-[#262432]">
+                <div className="mt-0.5 flex flex-wrap items-center gap-2">
+                  <h1 className="font-pixel-title text-xs sm:text-base text-[#262432] truncate">
                     {teamName || time?.name || 'EDITAR TIME'}
                   </h1>
                   <button
                     type="button"
                     onClick={() => setEditandoNome(true)}
                     title="Editar nome do time"
-                    className="hgss-pc-btn-cream px-2.5 py-1 font-pixel-title text-[8px] uppercase cursor-pointer"
+                    className="hgss-pc-btn-cream px-2 py-0.5 font-pixel-title text-[8px] uppercase cursor-pointer"
                   >
                     ✎ Editar
                   </button>
@@ -1406,56 +1429,87 @@ function EditTimeContent() {
             </div>
           </div>
 
-          {!acessoNegado && (
-            <button
-              type="button"
-              disabled={savingTime}
-              onClick={handleSaveTeam}
-              className="hgss-pc-btn-red w-full sm:w-auto px-5 py-2.5 font-pixel-title text-[10px] sm:text-xs uppercase tracking-wider disabled:opacity-50 cursor-pointer"
-            >
-              {savingTime ? 'SALVANDO...' : 'SALVAR TIME'}
-            </button>
-          )}
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            {!acessoNegado && (
+              <span className="hidden md:inline-flex items-center gap-1.5 hgss-pc-strip px-2.5 py-1.5 font-pixel-title text-[9px] text-[#383430]">
+                PARTY: <strong className="text-[#c27803]">{filledCount}/6</strong>
+              </span>
+            )}
+            {!acessoNegado && (
+              <button
+                type="button"
+                disabled={savingTime}
+                onClick={handleSaveTeam}
+                className="hgss-pc-btn-red w-full sm:w-auto px-4 sm:px-5 py-2 font-pixel-title text-[9px] sm:text-xs uppercase tracking-wider disabled:opacity-50 cursor-pointer"
+              >
+                {savingTime ? 'SALVANDO...' : 'SALVAR TIME'}
+              </button>
+            )}
+          </div>
         </header>
 
-        {acessoNegado ? (
-          <section className="hgss-pc-panel p-8 text-center space-y-5 max-w-xl mx-auto">
-            <h2 className="font-pixel-title text-sm sm:text-base text-[#b91c1c]">
-              VOCÊ NÃO TEM ACESSO A ESTE TIME
-            </h2>
-            <p className="font-pixel-body text-2xl text-[#383430]">
-              {erro || 'Apenas o usuário que criou este time pode visualizá-lo ou editá-lo.'}
-            </p>
-            <button
-              type="button"
-              onClick={() => router.push('/home')}
-              className="hgss-pc-btn-cream px-5 py-2.5 font-pixel-title text-[10px] uppercase cursor-pointer"
-            >
-              Voltar para Meus Times
-            </button>
-          </section>
-        ) : (
-          <>
+        {/* TOASTS FLUTUANTES DE ERRO / FEEDBACK */}
+        {(erro || feedback) && !acessoNegado && (
+          <div className="shrink-0">
             {erro && (
-              <div role="alert" className="hgss-error-box px-4 py-3 flex items-start gap-3">
-                <span className="font-pixel-title text-xs bg-[#dc2626] text-white px-1.5 py-0.5 border-2 border-[#7f1d1d] shrink-0">
-                  !
-                </span>
-                <p className="font-pixel-body text-xl leading-tight">{erro}</p>
+              <div role="alert" className="hgss-error-box px-3 py-2 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="font-pixel-title text-[10px] bg-[#dc2626] text-white px-1.5 py-0.5 border-2 border-[#7f1d1d] shrink-0">
+                    !
+                  </span>
+                  <p className="font-pixel-body text-lg sm:text-xl leading-tight truncate">{erro}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setErro('')}
+                  className="font-pixel-title text-[9px] text-[#7f1d1d] cursor-pointer"
+                >
+                  ✕
+                </button>
               </div>
             )}
-
             {feedback && (
-              <div role="status" className="hgss-success-box px-4 py-3 flex items-start gap-3">
-                <span className="font-pixel-title text-xs bg-[#16a34a] text-white px-1.5 py-0.5 border-2 border-[#14532d] shrink-0">
-                  ✓
-                </span>
-                <p className="font-pixel-body text-xl leading-tight">{feedback}</p>
+              <div role="status" className="hgss-success-box px-3 py-2 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="font-pixel-title text-[10px] bg-[#16a34a] text-white px-1.5 py-0.5 border-2 border-[#14532d] shrink-0">
+                    ✓
+                  </span>
+                  <p className="font-pixel-body text-lg sm:text-xl leading-tight truncate">{feedback}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setFeedback('')}
+                  className="font-pixel-title text-[9px] text-[#14532d] cursor-pointer"
+                >
+                  ✕
+                </button>
               </div>
             )}
+          </div>
+        )}
 
-            {/* 6 SLOTS DO TIME (PARTY TRAY — COM ANIMAÇÃO COMPLETA DOS POKÉMON) */}
-            <section className="grid grid-cols-2 gap-2.5 sm:gap-4 sm:grid-cols-3 lg:grid-cols-6">
+        {/* CENTRO HERO: 6 SLOTS DO TIME */}
+        {acessoNegado ? (
+          <div className="flex-1 flex items-center justify-center">
+            <section className="hgss-pc-panel p-6 sm:p-8 text-center space-y-5 max-w-xl w-full">
+              <h2 className="font-pixel-title text-sm sm:text-base text-[#b91c1c]">
+                VOCÊ NÃO TEM ACESSO A ESTE TIME
+              </h2>
+              <p className="font-pixel-body text-xl sm:text-2xl text-[#383430]">
+                {erro || 'Apenas o usuário que criou este time pode visualizá-lo ou editá-lo.'}
+              </p>
+              <button
+                type="button"
+                onClick={() => router.push('/home')}
+                className="hgss-pc-btn-cream px-5 py-2.5 font-pixel-title text-[10px] uppercase cursor-pointer"
+              >
+                Voltar para Meus Times
+              </button>
+            </section>
+          </div>
+        ) : (
+          <section className="flex-1 min-h-0 flex flex-col justify-center gap-3 sm:gap-5">
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
               {slots.map((poke, idx) => {
                 const isSelected = activeSlotIndex === idx;
 
@@ -1464,18 +1518,21 @@ function EditTimeContent() {
                     <button
                       key={idx}
                       type="button"
-                      onClick={() => handleSlotClick(idx)}
-                      className={`hgss-pc-slot-empty flex min-h-44 sm:min-h-56 flex-col items-center justify-center gap-2 p-3 sm:p-4 text-center cursor-pointer ${
+                      onClick={() => {
+                        setEditorTab('geral');
+                        handleSlotClick(idx);
+                      }}
+                      className={`hgss-pc-slot-empty flex min-h-[140px] sm:min-h-[220px] lg:min-h-[290px] flex-col items-center justify-center gap-2 p-3 text-center cursor-pointer ${
                         isSelected ? 'ring-4 ring-[#e05058] bg-[#fffef5]' : ''
                       }`}
                     >
-                      <span className="flex h-11 w-11 items-center justify-center bg-[#e05058] border-2 border-[#583034] shadow-[inset_0_2px_0_#f4848a,0_3px_0_#383430] font-pixel-title text-lg text-white">
+                      <span className="flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center bg-[#e05058] border-2 border-[#583034] shadow-[inset_0_2px_0_#f4848a,0_3px_0_#383430] font-pixel-title text-base sm:text-lg text-white">
                         +
                       </span>
-                      <span className="font-pixel-title text-[10px] uppercase tracking-wider text-[#383430]">
+                      <span className="font-pixel-title text-[9px] sm:text-[10px] uppercase tracking-wider text-[#383430]">
                         SLOT {idx + 1}
                       </span>
-                      <span className="font-pixel-body text-lg text-[#585450] leading-tight">
+                      <span className="font-pixel-body text-base sm:text-lg text-[#585450] leading-tight">
                         Abrir PC Box
                       </span>
                     </button>
@@ -1498,29 +1555,37 @@ function EditTimeContent() {
                     key={idx}
                     role="button"
                     tabIndex={0}
-                    onClick={() => handleSlotClick(idx)}
-                    onKeyDown={(e) => e.key === 'Enter' && handleSlotClick(idx)}
-                    className={`hgss-pc-slot flex min-h-44 sm:min-h-56 flex-col justify-between p-2.5 sm:p-3 cursor-pointer ${
+                    onClick={() => {
+                      setEditorTab('geral');
+                      handleSlotClick(idx);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        setEditorTab('geral');
+                        handleSlotClick(idx);
+                      }
+                    }}
+                    className={`hgss-pc-slot flex min-h-[140px] sm:min-h-[220px] lg:min-h-[290px] flex-col justify-between p-2.5 sm:p-3 cursor-pointer ${
                       isSelected ? 'hgss-pc-slot-active' : ''
                     }`}
                   >
                     <div className="flex items-center justify-between gap-1">
-                      <span className="bg-[#ebe5cf] border-2 border-[#787266] px-1.5 py-0.5 font-pixel-title text-[9px] text-[#383430]">
+                      <span className="bg-[#ebe5cf] border-2 border-[#787266] px-1.5 py-0.5 font-pixel-title text-[8px] sm:text-[9px] text-[#383430]">
                         Lv.{poke.level || 50}
                       </span>
                       <button
                         type="button"
                         onClick={(e) => handleClearSlot(idx, e)}
                         title="Remover do slot"
-                        className="bg-[#f2ecd6] border-2 border-[#787266] px-1.5 py-0.5 font-pixel-title text-[9px] text-[#787266] hover:bg-[#e05058] hover:text-white hover:border-[#583034] transition-colors cursor-pointer"
+                        className="bg-[#f2ecd6] border-2 border-[#787266] px-1.5 py-0.5 font-pixel-title text-[8px] sm:text-[9px] text-[#787266] hover:bg-[#e05058] hover:text-white hover:border-[#583034] transition-colors cursor-pointer"
                       >
                         ✕
                       </button>
                     </div>
 
                     {/* Sprite animado completo do Pokémon no time */}
-                    <div className="flex flex-col items-center text-center my-1">
-                      <div className="flex h-20 w-20 sm:h-28 sm:w-28 items-center justify-center">
+                    <div className="flex flex-col items-center text-center my-0.5 sm:my-1">
+                      <div className="flex h-16 w-16 sm:h-24 sm:w-24 lg:h-28 lg:w-28 items-center justify-center">
                         {animatedSpriteUrl && (
                           <img
                             src={animatedSpriteUrl}
@@ -1535,23 +1600,23 @@ function EditTimeContent() {
                                 e.currentTarget.src = fallbackHgssUrl;
                               }
                             }}
-                            className="h-18 w-18 sm:h-24 sm:w-24 object-contain"
+                            className="h-14 w-14 sm:h-20 sm:w-20 lg:h-24 lg:w-24 object-contain"
                             style={{ imageRendering: 'pixelated' }}
                           />
                         )}
                       </div>
-                      <p className="mt-1 font-pixel-title text-[10px] capitalize text-[#262432] flex items-center justify-center gap-1 max-w-full">
+                      <p className="mt-0.5 font-pixel-title text-[9px] sm:text-[10px] capitalize text-[#262432] flex items-center justify-center gap-1 max-w-full">
                         <span className="truncate">{poke.name}</span>
-                        {poke.isShiny && <PixelShinyStar size={13} />}
+                        {poke.isShiny && <PixelShinyStar size={12} />}
                       </p>
-                      <p className="font-pixel-body text-base capitalize text-[#686258] truncate max-w-full leading-tight">
+                      <p className="hidden sm:block font-pixel-body text-base capitalize text-[#686258] truncate max-w-full leading-tight">
                         {poke.ability ? poke.ability.replaceAll('-', ' ') : 'Sem habilidade'}
                       </p>
                     </div>
 
-                    {/* Mini quadro de movimentos (estilo painel direito da referencia.jpg) */}
-                    <div className="mt-1 bg-[#ebe5cf] border-2 border-[#888274] p-1.5">
-                      <ul className="space-y-0.5 font-pixel-body text-base capitalize text-[#383430] leading-tight">
+                    {/* Mini quadro de movimentos (visível em telas maiores para manter zero scroll no mobile) */}
+                    <div className="hidden sm:block mt-1 bg-[#ebe5cf] border-2 border-[#888274] p-1.5">
+                      <ul className="space-y-0.5 font-pixel-body text-sm lg:text-base capitalize text-[#383430] leading-tight">
                         {(poke.selectedMoves || []).slice(0, 4).map((move) => (
                           <li key={move} className="truncate">
                             ▸ {move.replaceAll('-', ' ')}
@@ -1565,374 +1630,454 @@ function EditTimeContent() {
                   </div>
                 );
               })}
-            </section>
+            </div>
+          </section>
+        )}
 
-            {syncingPokemon && (
-              <div className="hgss-pc-panel p-6 text-center">
-                <p className="font-pixel-title text-xs text-[#c27803] hgss-blink">
-                  SINCRONIZANDO POKÉMON...
-                </p>
+        {/* BARRA INFERIOR DE ORIENTAÇÃO DO HERO */}
+        {!acessoNegado && (
+          <footer className="shrink-0 flex items-center justify-center">
+            <div className="hgss-pc-topbar px-4 py-2 text-center">
+              <p className="font-pixel-title text-[8px] sm:text-[10px] text-[#383430] tracking-wider flex items-center justify-center gap-2">
+                <span className="hgss-cursor text-[#e05058]">▶</span>
+                <span>SELECIONE UM SLOT PARA ABRIR O PC BOX OU EDITAR O POKÉMON</span>
+              </p>
+            </div>
+          </footer>
+        )}
+      </div>
+
+      {/* OVERLAY 1: SINCRONIZANDO POKÉMON */}
+      {syncingPokemon && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0a1830]/65 backdrop-blur-[2px] p-4">
+          <div className="hgss-pc-panel px-6 py-5 text-center max-w-sm w-full">
+            <p className="font-pixel-title text-xs text-[#c27803] hgss-blink">
+              SINCRONIZANDO POKÉMON NO PC DE BILL...
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* OVERLAY 2: CARD SOBREPOSTO DO PC BOX PICKER */}
+      {!syncingPokemon && panelMode === 'picker' && activeSlotIndex !== null && (
+        <div
+          className="fixed inset-0 z-40 flex items-center justify-center bg-[#0a1830]/65 backdrop-blur-[2px] p-3 sm:p-5"
+          onClick={closeOverlay}
+        >
+          <section
+            onClick={(e) => e.stopPropagation()}
+            className="hgss-pc-panel w-full max-w-5xl max-h-[90dvh] flex flex-col p-3.5 sm:p-5 gap-3 sm:gap-4 overflow-hidden"
+          >
+            {/* Banner Scenic Meadow ("BOX 3" header) */}
+            <div className="shrink-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+              <div className="flex items-center gap-1.5 sm:gap-2 flex-1 min-w-0">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setActiveSlotIndex((prev) => (prev === null ? 0 : (prev + 5) % 6))
+                  }
+                  title="Slot anterior"
+                  aria-label="Slot anterior"
+                  className="hgss-pc-btn-cream px-2.5 sm:px-3 py-2 font-pixel-title text-[9px] sm:text-[10px] cursor-pointer shrink-0"
+                >
+                  ◀
+                </button>
+                <div className="hgss-pc-box-banner flex-1 px-2.5 sm:px-4 py-2 text-center min-w-0">
+                  <h2 className="font-pixel-title text-[10px] sm:text-sm text-white tracking-wider truncate uppercase">
+                    BOX HGSS • SLOT {activeSlotIndex + 1}
+                    {slots[activeSlotIndex]?.name ? ` (${slots[activeSlotIndex].name})` : ''}
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setActiveSlotIndex((prev) => (prev === null ? 0 : (prev + 1) % 6))
+                  }
+                  title="Próximo slot"
+                  aria-label="Próximo slot"
+                  className="hgss-pc-btn-cream px-2.5 sm:px-3 py-2 font-pixel-title text-[9px] sm:text-[10px] cursor-pointer shrink-0"
+                >
+                  ▶
+                </button>
               </div>
-            )}
 
-            {/* PC BOX PICKER — INSPIRADO NO "BOX 3" VERDE DE REFERENCIA.JPG */}
-            {!syncingPokemon && panelMode === 'picker' && activeSlotIndex !== null && (
-              <section className="hgss-pc-panel p-4 sm:p-6 space-y-5">
-                {/* Banner Scenic Meadow ("BOX 3" header) */}
-                <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2.5 sm:gap-3">
-                  <div className="flex items-center gap-1.5 sm:gap-2 flex-1 min-w-0">
-                    <span className="hgss-pc-btn-cream px-2 sm:px-2.5 py-2 font-pixel-title text-[9px] sm:text-[10px] select-none shrink-0">
-                      ◀
+              <button
+                type="button"
+                onClick={closeOverlay}
+                className="hgss-pc-btn-cream w-full sm:w-auto px-4 py-2 font-pixel-title text-[10px] uppercase cursor-pointer"
+              >
+                ✕ Fechar
+              </button>
+            </div>
+
+            {/* Filtros do PC Box */}
+            <div className="shrink-0 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Buscar por nome ou nº Dex..."
+                className="hgss-pc-control px-3 py-1.5 lg:col-span-2"
+              />
+
+              <button
+                type="button"
+                onClick={() => setSortBy((prev) => (prev === 'dex' ? 'alpha' : 'dex'))}
+                className="hgss-pc-btn-cream px-3 py-1.5 font-pixel-title text-[9px] uppercase cursor-pointer"
+              >
+                Ordem: {sortBy === 'dex' ? '#001–#493' : 'A–Z'}
+              </button>
+
+              <select
+                value={typeFilter}
+                onChange={(e) => setTypeFilter(e.target.value)}
+                className="hgss-pc-control px-2.5 py-1.5 capitalize"
+              >
+                <option value="all">Tipagem: Todas</option>
+                {availableTypes.map((typeName) => (
+                  <option key={typeName} value={typeName}>
+                    {typeName}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                value={genFilter}
+                onChange={(e) => setGenFilter(e.target.value)}
+                className="hgss-pc-control px-2.5 py-1.5"
+              >
+                <option value="all">Geração: Todas (HGSS)</option>
+                <option value="generation-i">Gen I (Kanto)</option>
+                <option value="generation-ii">Gen II (Johto)</option>
+                <option value="generation-iii">Gen III (Hoenn)</option>
+                <option value="generation-iv">Gen IV (Sinnoh)</option>
+              </select>
+            </div>
+
+            <div className="shrink-0 flex flex-wrap items-center justify-between gap-2">
+              <label className="inline-flex items-center gap-2 font-pixel-body text-lg sm:text-xl text-[#383430] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={pickerShinyPreview}
+                  onChange={(e) => setPickerShinyPreview(e.target.checked)}
+                  className="h-4 w-4 accent-[#e05058]"
+                />
+                <span className="inline-flex items-center gap-1.5">
+                  <span>Pré-visualizar sprites Shiny</span>
+                  <PixelShinyStar size={15} />
+                </span>
+              </label>
+              <span className="font-pixel-title text-[9px] sm:text-[10px] text-[#585450]">
+                {loadingCatalog ? 'CARREGANDO DEX...' : `${filteredCatalog.length} POKÉMON`}
+              </span>
+            </div>
+
+            {/* Grade Verde Gramado do PC Box (scroll apenas interno dentro do card) */}
+            <div className="hgss-pc-box-grass flex-1 min-h-0 p-2.5 sm:p-4 overflow-y-auto">
+              <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+                {filteredCatalog.map((poke) => (
+                  <div
+                    key={poke.id}
+                    className="hgss-pc-box-cell flex flex-col items-center justify-between gap-2 p-2.5 sm:p-3 text-center"
+                  >
+                    <span className="font-pixel-title text-[9px] text-[#686258]">
+                      No.{String(poke.id).padStart(3, '0')}
                     </span>
-                    <div className="hgss-pc-box-banner flex-1 px-2.5 sm:px-4 py-2 text-center min-w-0">
-                      <h2 className="font-pixel-title text-[10px] sm:text-sm text-white tracking-wider truncate">
-                        BOX HGSS • SLOT {activeSlotIndex + 1}
-                      </h2>
-                    </div>
-                    <span className="hgss-pc-btn-cream px-2 sm:px-2.5 py-2 font-pixel-title text-[9px] sm:text-[10px] select-none shrink-0">
-                      ▶
-                    </span>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setPanelMode(null);
-                      setActiveSlotIndex(null);
-                    }}
-                    className="hgss-pc-btn-cream w-full sm:w-auto px-4 py-2 font-pixel-title text-[10px] uppercase cursor-pointer"
-                  >
-                    Fechar
-                  </button>
-                </div>
-
-                {/* Filtros do PC Box */}
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Buscar por nome ou nº Dex..."
-                    className="hgss-pc-control px-3 py-1.5 lg:col-span-2"
-                  />
-
-                  <button
-                    type="button"
-                    onClick={() => setSortBy((prev) => (prev === 'dex' ? 'alpha' : 'dex'))}
-                    className="hgss-pc-btn-cream px-3 py-2 font-pixel-title text-[9px] uppercase cursor-pointer"
-                  >
-                    Ordem: {sortBy === 'dex' ? '#001–#493' : 'A–Z'}
-                  </button>
-
-                  <select
-                    value={typeFilter}
-                    onChange={(e) => setTypeFilter(e.target.value)}
-                    className="hgss-pc-control px-2.5 py-1.5 capitalize"
-                  >
-                    <option value="all">Tipagem: Todas</option>
-                    {availableTypes.map((typeName) => (
-                      <option key={typeName} value={typeName}>
-                        {typeName}
-                      </option>
-                    ))}
-                  </select>
-
-                  <select
-                    value={genFilter}
-                    onChange={(e) => setGenFilter(e.target.value)}
-                    className="hgss-pc-control px-2.5 py-1.5"
-                  >
-                    <option value="all">Geração: Todas (HGSS)</option>
-                    <option value="generation-i">Gen I (Kanto)</option>
-                    <option value="generation-ii">Gen II (Johto)</option>
-                    <option value="generation-iii">Gen III (Hoenn)</option>
-                    <option value="generation-iv">Gen IV (Sinnoh)</option>
-                  </select>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <label className="inline-flex items-center gap-2 font-pixel-body text-xl text-[#383430] cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={pickerShinyPreview}
-                      onChange={(e) => setPickerShinyPreview(e.target.checked)}
-                      className="h-4 w-4 accent-[#e05058]"
+                    <img
+                      src={getHgssSprite(poke.id, pickerShinyPreview)}
+                      alt={poke.name}
+                      loading="lazy"
+                      className="h-16 w-16 sm:h-20 sm:w-20 object-contain"
+                      style={{ imageRendering: 'pixelated' }}
                     />
-                    <span className="inline-flex items-center gap-1.5">
-                      <span>Pré-visualizar sprites Shiny</span>
-                      <PixelShinyStar size={16} />
-                    </span>
-                  </label>
-                  <span className="font-pixel-title text-[10px] text-[#585450]">
-                    {loadingCatalog ? 'CARREGANDO DEX...' : `${filteredCatalog.length} POKÉMON`}
-                  </span>
-                </div>
-
-                {/* Grade Verde Gramado do PC Box (mantendo os sprites HGSS já utilizados!) */}
-                <div className="hgss-pc-box-grass p-2.5 sm:p-5">
-                  <div className="grid max-h-[58vh] sm:max-h-[680px] min-h-[280px] sm:min-h-[420px] grid-cols-2 gap-2.5 sm:gap-4 overflow-y-auto pr-1 sm:pr-1.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-                    {filteredCatalog.map((poke) => (
-                      <div
-                        key={poke.id}
-                        className="hgss-pc-box-cell flex flex-col items-center justify-between gap-2 p-2.5 sm:p-3.5 text-center"
-                      >
-                        <span className="font-pixel-title text-[9px] sm:text-[10px] text-[#686258]">
-                          No.{String(poke.id).padStart(3, '0')}
-                        </span>
-                        <img
-                          src={getHgssSprite(poke.id, pickerShinyPreview)}
-                          alt={poke.name}
-                          loading="lazy"
-                          className="h-18 w-18 sm:h-24 sm:w-24 object-contain"
-                          style={{ imageRendering: 'pixelated' }}
-                        />
-                        <div className="w-full">
-                          <p className="font-pixel-title text-[11px] capitalize text-[#262432] truncate">
-                            {poke.name}
-                          </p>
-                          <div className="mt-1.5 flex flex-wrap justify-center gap-1.5">
-                            {(poke.types || []).map((t) => (
-                              <HgssTypeBadge key={t} type={t} size="sm" />
-                            ))}
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => handleSelectFromPicker(poke)}
-                          className="hgss-pc-btn-red mt-1.5 w-full py-2 px-2.5 font-pixel-title text-[9px] uppercase cursor-pointer"
-                        >
-                          Selecionar
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </section>
-            )}
-
-            {/* POKÉMON SUMMARY & EDITOR — INSPIRADO NO PAINEL SUPERIOR DE REFERENCIA.JPG */}
-            {!syncingPokemon && panelMode === 'editor' && activePokemon && (
-              <section className="hgss-pc-panel p-4 sm:p-6 space-y-6">
-                {/* Cabeçalho Summary (No.XXX + Sprite Animado Completo + Ações do PC) */}
-                <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 items-center border-b-3 border-[#c8c0a8] pb-5">
-                  {/* Coluna Esquerda: Tiras de Informação (estilo referencia.jpg) */}
-                  <div className="lg:col-span-5 space-y-2">
-                    <div className="hgss-pc-strip px-3 py-2 flex items-center justify-between gap-2">
-                      <span className="font-pixel-title text-[10px] text-[#585450]">
-                        No.{String(activePokemon.id_api).padStart(3, '0')}
-                      </span>
-                      <span className="font-pixel-title text-xs sm:text-sm uppercase text-[#262432] inline-flex items-center gap-1.5">
-                        <span>{activePokemon.name}</span>
-                        {activePokemon.isShiny && <PixelShinyStar size={16} />}
-                      </span>
-                    </div>
-                    <div className="hgss-pc-strip px-3 py-1.5 flex items-center justify-between gap-2">
-                      <span className="font-pixel-title text-[9px] text-[#686258]">GERAÇÃO</span>
-                      <span className="font-pixel-body text-xl text-[#262432]">
-                        {formatGenerationLabel(activeGeneration)}
-                      </span>
-                    </div>
-                    <div className="hgss-pc-strip px-3 py-1.5 flex items-center justify-between gap-2">
-                      <span className="font-pixel-title text-[9px] text-[#686258]">TIPO</span>
-                      <div className="flex flex-wrap gap-1.5">
-                        {(activePokemon.types || []).map((type) => (
-                          <HgssTypeBadge key={type} type={type} size="md" />
+                    <div className="w-full">
+                      <p className="font-pixel-title text-[10px] capitalize text-[#262432] truncate">
+                        {poke.name}
+                      </p>
+                      <div className="mt-1 flex flex-wrap justify-center gap-1">
+                        {(poke.types || []).map((t) => (
+                          <HgssTypeBadge key={t} type={t} size="sm" />
                         ))}
                       </div>
                     </div>
+                    <button
+                      type="button"
+                      onClick={() => handleSelectFromPicker(poke)}
+                      className="hgss-pc-btn-red mt-1 w-full py-1.5 px-2 font-pixel-title text-[8px] uppercase cursor-pointer"
+                    >
+                      Selecionar
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        </div>
+      )}
+
+      {/* OVERLAY 3: CARD SOBREPOSTO DE EDIÇÃO DO POKÉMON (COM ABAS ESTILO DS) */}
+      {!syncingPokemon && panelMode === 'editor' && activePokemon && (
+        <div
+          className="fixed inset-0 z-40 flex items-center justify-center bg-[#0a1830]/65 backdrop-blur-[2px] p-2.5 sm:p-5"
+          onClick={closeOverlay}
+        >
+          <section
+            onClick={(e) => e.stopPropagation()}
+            className="hgss-pc-panel w-full max-w-5xl max-h-[92dvh] flex flex-col p-3.5 sm:p-5 gap-3 sm:gap-4 overflow-hidden"
+          >
+            {/* Cabeçalho Compacto do Card Sobreposto (Summary + Ações + Fechar) */}
+            <div className="shrink-0 flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b-3 border-[#c8c0a8] pb-3">
+              <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+                <div className="flex h-20 w-20 sm:h-24 sm:w-24 items-center justify-center shrink-0">
+                  <img
+                    key={`${activePokemon.id_api}-${Boolean(activePokemon.isShiny)}`}
+                    src={getAnimatedPokemonSprite(
+                      activePokemon.id_api,
+                      Boolean(activePokemon.isShiny),
+                      activePokemon.name
+                    )}
+                    alt={activePokemon.name}
+                    onError={(e) => {
+                      const step = Number(e.currentTarget.dataset.fb || 0);
+                      const fbAnim = getPokeApiAnimatedSprite(
+                        activePokemon.id_api,
+                        Boolean(activePokemon.isShiny)
+                      );
+                      const fbHgss = getHgssSprite(
+                        activePokemon.id_api,
+                        Boolean(activePokemon.isShiny)
+                      );
+                      if (step === 0 && fbAnim) {
+                        e.currentTarget.dataset.fb = '1';
+                        e.currentTarget.src = fbAnim;
+                      } else if (step <= 1 && fbHgss) {
+                        e.currentTarget.dataset.fb = '2';
+                        e.currentTarget.src = fbHgss;
+                      }
+                    }}
+                    className="h-18 w-18 sm:h-22 sm:w-22 object-contain"
+                    style={{ imageRendering: 'pixelated' }}
+                  />
+                </div>
+
+                <div className="min-w-0 space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="hgss-pc-strip px-2 py-0.5 font-pixel-title text-[9px] text-[#585450]">
+                      No.{String(activePokemon.id_api).padStart(3, '0')}
+                    </span>
+                    <h2 className="font-pixel-title text-xs sm:text-base uppercase text-[#262432] inline-flex items-center gap-1.5">
+                      <span>{activePokemon.name}</span>
+                      {activePokemon.isShiny && <PixelShinyStar size={15} />}
+                    </h2>
+                    <span className="bg-[#ebe5cf] border border-[#888274] px-1.5 py-0.5 font-pixel-title text-[8px] text-[#585450]">
+                      Lv.{activePokemon.level || 50}
+                    </span>
                   </div>
 
-                  {/* Centro: Animação Completa do Pokémon */}
-                  <div className="lg:col-span-3 flex flex-col items-center justify-center">
-                    <div className="flex h-28 w-28 sm:h-36 sm:w-36 items-center justify-center">
-                      <img
-                        key={`${activePokemon.id_api}-${Boolean(activePokemon.isShiny)}`}
-                        src={getAnimatedPokemonSprite(
-                          activePokemon.id_api,
-                          Boolean(activePokemon.isShiny),
-                          activePokemon.name
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {(activePokemon.types || []).map((type) => (
+                      <HgssTypeBadge key={type} type={type} size="md" />
+                    ))}
+                    <span className="font-pixel-body text-lg text-[#686258] ml-1">
+                      {formatGenerationLabel(activeGeneration)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Ações Rápidas */}
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                {evolutions.map((evoName) => (
+                  <button
+                    key={evoName}
+                    type="button"
+                    onClick={() => handleEvolve(evoName)}
+                    className="hgss-pc-btn-red px-3 py-1.5 font-pixel-title text-[9px] uppercase cursor-pointer"
+                  >
+                    ▶ Evoluir p/ {evoName}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => setPanelMode('picker')}
+                  className="hgss-pc-btn-cream px-3 py-1.5 font-pixel-title text-[9px] uppercase cursor-pointer"
+                >
+                  Trocar
+                </button>
+                <button
+                  type="button"
+                  onClick={closeOverlay}
+                  className="hgss-pc-btn-cream px-3 py-1.5 font-pixel-title text-[9px] uppercase cursor-pointer"
+                >
+                  ✕ Fechar
+                </button>
+              </div>
+            </div>
+
+            {/* ABAS ESTILO NINTENDO DS SUMMARY (GERAL | STATUS | ATAQUES) */}
+            <div className="shrink-0 grid grid-cols-3 gap-2">
+              {[
+                { id: 'geral', label: 'GERAL' },
+                { id: 'status', label: 'STATUS & EV/IV' },
+                { id: 'ataques', label: `ATAQUES (${(activePokemon.selectedMoves || []).length}/4)` }
+              ].map((tab) => {
+                const isActiveTab = editorTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setEditorTab(tab.id)}
+                    className={`py-2 px-2 font-pixel-title text-[8px] sm:text-[10px] uppercase cursor-pointer ${
+                      isActiveTab ? 'hgss-pc-btn-red' : 'hgss-pc-btn-cream'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* CONTEÚDO DA ABA ATIVA DENTRO DO CARD SOBREPOSTO */}
+            <div className="flex-1 min-h-0 overflow-y-auto pr-0.5 space-y-4">
+              {/* ABA 1: GERAL (Shiny, Nível, Habilidades) */}
+              {editorTab === 'geral' && (
+                <>
+                  <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+                    <div className="hgss-pc-subpanel p-3.5 sm:p-4">
+                      <label className="block font-pixel-title text-[10px] uppercase text-[#585450]">
+                        Variação Shiny
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateActiveSlot((curr) => ({ ...curr, isShiny: !curr.isShiny }))
+                        }
+                        className={`mt-3 w-full px-3 py-2.5 font-pixel-title text-[10px] uppercase flex items-center justify-center gap-2 cursor-pointer ${
+                          activePokemon.isShiny ? 'hgss-btn-primary' : 'hgss-pc-btn-cream'
+                        }`}
+                      >
+                        {activePokemon.isShiny ? (
+                          <>
+                            <PixelShinyStar size={15} />
+                            <span>Shiny Ativado</span>
+                          </>
+                        ) : (
+                          'Normal (Clique p/ Shiny)'
                         )}
-                        alt={activePokemon.name}
-                        onError={(e) => {
-                          const step = Number(e.currentTarget.dataset.fb || 0);
-                          const fbAnim = getPokeApiAnimatedSprite(
-                            activePokemon.id_api,
-                            Boolean(activePokemon.isShiny)
-                          );
-                          const fbHgss = getHgssSprite(
-                            activePokemon.id_api,
-                            Boolean(activePokemon.isShiny)
-                          );
-                          if (step === 0 && fbAnim) {
-                            e.currentTarget.dataset.fb = '1';
-                            e.currentTarget.src = fbAnim;
-                          } else if (step <= 1 && fbHgss) {
-                            e.currentTarget.dataset.fb = '2';
-                            e.currentTarget.src = fbHgss;
-                          }
-                        }}
-                        className="h-24 w-24 sm:h-32 sm:w-32 object-contain"
-                        style={{ imageRendering: 'pixelated' }}
+                      </button>
+                    </div>
+
+                    <div className="hgss-pc-subpanel p-3.5 sm:p-4">
+                      <div className="flex items-center justify-between gap-3">
+                        <label
+                          htmlFor="poke-level-input"
+                          className="font-pixel-title text-[10px] uppercase text-[#585450]"
+                        >
+                          Nível (1–100)
+                        </label>
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-pixel-title text-[10px] text-[#585450]">Lv.</span>
+                          <input
+                            id="poke-level-input"
+                            type="text"
+                            inputMode="numeric"
+                            pattern="[0-9]*"
+                            maxLength={3}
+                            value={levelInputValue}
+                            onFocus={(e) => e.target.select()}
+                            onChange={(e) => handleLevelInput(e.target.value)}
+                            onBlur={handleLevelBlur}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') e.currentTarget.blur();
+                            }}
+                            className="hgss-pc-control w-16 px-2 py-1 text-center font-pixel-title text-xs text-[#262432]"
+                            style={{ fontFamily: 'var(--font-pixel-title), monospace', fontSize: '0.75rem' }}
+                          />
+                        </div>
+                      </div>
+                      <input
+                        aria-label="Controle deslizante de nível"
+                        type="range"
+                        min={1}
+                        max={100}
+                        value={activePokemon.level || 50}
+                        onChange={(e) => handleLevelDirectSet(e.target.value)}
+                        className="mt-3 w-full accent-[#e05058] cursor-pointer"
                       />
                     </div>
                   </div>
 
-                  {/* Coluna Direita: Botões de Ação estilo Menu Lateral da referencia.jpg */}
-                  <div className="lg:col-span-4 flex flex-col gap-2.5">
-                    {evolutions.map((evoName) => (
-                      <button
-                        key={evoName}
-                        type="button"
-                        onClick={() => handleEvolve(evoName)}
-                        className="hgss-pc-btn-red w-full px-3.5 py-2.5 font-pixel-title text-[10px] uppercase cursor-pointer"
-                      >
-                        ▶ Evoluir p/ {evoName}
-                      </button>
-                    ))}
-                    <button
-                      type="button"
-                      onClick={() => setPanelMode('picker')}
-                      className="hgss-pc-btn-cream w-full px-3.5 py-2.5 font-pixel-title text-[10px] uppercase cursor-pointer"
-                    >
-                      Trocar Pokémon
-                    </button>
-                  </div>
-                </div>
-
-                {/* Shiny e Nível */}
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <div className="hgss-pc-subpanel p-4">
-                    <label className="block font-pixel-title text-[10px] uppercase text-[#585450]">
-                      Variação Shiny
-                    </label>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        updateActiveSlot((curr) => ({ ...curr, isShiny: !curr.isShiny }))
-                      }
-                      className={`mt-3 w-full px-3 py-2.5 font-pixel-title text-[10px] uppercase flex items-center justify-center gap-2 cursor-pointer ${
-                        activePokemon.isShiny ? 'hgss-btn-primary' : 'hgss-pc-btn-cream'
-                      }`}
-                    >
-                      {activePokemon.isShiny ? (
-                        <>
-                          <PixelShinyStar size={15} />
-                          <span>Shiny Ativado</span>
-                        </>
-                      ) : (
-                        'Normal (Clique p/ Shiny)'
+                  {/* Habilidades HGSS */}
+                  <div className="hgss-pc-subpanel p-3.5 sm:p-4 space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="font-pixel-title text-[10px] sm:text-xs uppercase text-[#383430]">
+                        Habilidades
+                      </h3>
+                      {loadingAbilities && (
+                        <span className="font-pixel-body text-lg text-[#c27803]">
+                          Carregando descrições...
+                        </span>
                       )}
-                    </button>
-                  </div>
-
-                  <div className="hgss-pc-subpanel p-4">
-                    <div className="flex items-center justify-between gap-3">
-                      <label
-                        htmlFor="poke-level-input"
-                        className="font-pixel-title text-[10px] uppercase text-[#585450]"
-                      >
-                        Nível (1–100)
-                      </label>
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-pixel-title text-[10px] text-[#585450]">Lv.</span>
-                        <input
-                          id="poke-level-input"
-                          type="text"
-                          inputMode="numeric"
-                          pattern="[0-9]*"
-                          maxLength={3}
-                          value={levelInputValue}
-                          onFocus={(e) => e.target.select()}
-                          onChange={(e) => handleLevelInput(e.target.value)}
-                          onBlur={handleLevelBlur}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter') e.currentTarget.blur();
-                          }}
-                          className="hgss-pc-control w-16 px-2 py-1 text-center font-pixel-title text-xs text-[#262432]"
-                          style={{ fontFamily: 'var(--font-pixel-title), monospace', fontSize: '0.75rem' }}
-                        />
-                      </div>
                     </div>
-                    <input
-                      aria-label="Controle deslizante de nível"
-                      type="range"
-                      min={1}
-                      max={100}
-                      value={activePokemon.level || 50}
-                      onChange={(e) => handleLevelDirectSet(e.target.value)}
-                      className="mt-3 w-full accent-[#e05058] cursor-pointer"
-                    />
-                  </div>
-                </div>
 
-                {/* Habilidades HGSS e Descrições */}
-                <div className="hgss-pc-subpanel p-4 space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="font-pixel-title text-[10px] sm:text-xs uppercase text-[#383430]">
-                      Habilidades
-                    </h3>
-                    {loadingAbilities && (
-                      <span className="font-pixel-body text-lg text-[#c27803]">
-                        Carregando descrições...
-                      </span>
-                    )}
-                  </div>
+                    <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                      {(activePokemon.abilities || []).map((abName) => {
+                        const hasSingleAbility = (activePokemon.abilities || []).length === 1;
+                        const isSelectedAbility =
+                          hasSingleAbility || activePokemon.ability === abName;
+                        const descText = abilityDescriptions[abName] || 'Carregando descrição...';
 
-                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                    {(activePokemon.abilities || []).map((abName) => {
-                      const hasSingleAbility = (activePokemon.abilities || []).length === 1;
-                      const isSelectedAbility =
-                        hasSingleAbility || activePokemon.ability === abName;
-                      const descText = abilityDescriptions[abName] || 'Carregando descrição...';
-
-                      return (
-                        <div
-                          key={abName}
-                          onClick={() => handleSelectAbility(abName)}
-                          role="button"
-                          tabIndex={0}
-                          onKeyDown={(e) => e.key === 'Enter' && handleSelectAbility(abName)}
-                          className={`p-3 border-2 transition-all duration-150 ${
-                            isSelectedAbility
-                              ? 'bg-[#fffef5] border-[#d03840] shadow-[inset_0_2px_0_#ffffff,3px_3px_0_rgba(208,56,64,0.2)]'
-                              : 'bg-[#ebe5cf] border-[#888274] hover:bg-[#f8f4e0]'
-                          } ${hasSingleAbility ? 'cursor-default' : 'cursor-pointer'}`}
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="font-pixel-title text-[10px] capitalize text-[#262432]">
-                              {abName.replaceAll('-', ' ')}
-                            </span>
-                            {hasSingleAbility ? (
-                              <span className="bg-[#f59e0b] text-white border border-[#583034] px-1.5 py-0.5 font-pixel-title text-[8px]">
-                                ÚNICA
+                        return (
+                          <div
+                            key={abName}
+                            onClick={() => handleSelectAbility(abName)}
+                            role="button"
+                            tabIndex={0}
+                            onKeyDown={(e) => e.key === 'Enter' && handleSelectAbility(abName)}
+                            className={`p-3 border-2 transition-all duration-150 ${
+                              isSelectedAbility
+                                ? 'bg-[#fffef5] border-[#d03840] shadow-[inset_0_2px_0_#ffffff,3px_3px_0_rgba(208,56,64,0.2)]'
+                                : 'bg-[#ebe5cf] border-[#888274] hover:bg-[#f8f4e0]'
+                            } ${hasSingleAbility ? 'cursor-default' : 'cursor-pointer'}`}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-pixel-title text-[10px] capitalize text-[#262432]">
+                                {abName.replaceAll('-', ' ')}
                               </span>
-                            ) : (
-                              isSelectedAbility && (
-                                <span className="bg-[#e05058] text-white border border-[#583034] px-1.5 py-0.5 font-pixel-title text-[8px]">
-                                  ATIVA
+                              {hasSingleAbility ? (
+                                <span className="bg-[#f59e0b] text-white border border-[#583034] px-1.5 py-0.5 font-pixel-title text-[8px]">
+                                  ÚNICA
                                 </span>
-                              )
-                            )}
+                              ) : (
+                                isSelectedAbility && (
+                                  <span className="bg-[#e05058] text-white border border-[#583034] px-1.5 py-0.5 font-pixel-title text-[8px]">
+                                    ATIVA
+                                  </span>
+                                )
+                              )}
+                            </div>
+                            <p className="mt-1.5 font-pixel-body text-lg sm:text-xl leading-snug text-[#4a4640]">
+                              {descText}
+                            </p>
                           </div>
-                          <p className="mt-1.5 font-pixel-body text-xl leading-snug text-[#4a4640]">
-                            {descText}
-                          </p>
-                        </div>
-                      );
-                    })}
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
+                </>
+              )}
 
-                {/* Status com Botão de Alternar (Base vs. Atual) */}
-                <div className="hgss-pc-subpanel p-4 sm:p-5 space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#c8c0a8] pb-3">
+              {/* ABA 2: STATUS, NATUREZA, IVs & EVs */}
+              {editorTab === 'status' && (
+                <div className="hgss-pc-subpanel p-3.5 sm:p-4 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#c8c0a8] pb-2.5">
                     <div>
-                      <h3 className="font-pixel-title text-xs uppercase text-[#262432]">
+                      <h3 className="font-pixel-title text-[10px] sm:text-xs uppercase text-[#262432]">
                         {statViewMode === 'base'
-                          ? 'STATUS BASE'
+                          ? 'STATUS BASE (POKÉAPI)'
                           : `STATUS ATUAL (LV. ${activePokemon.level || 50})`}
                       </h3>
-                      <p className="font-pixel-body text-xl text-[#585450]">
+                      <p className="font-pixel-body text-lg sm:text-xl text-[#585450]">
                         {statViewMode === 'base'
                           ? `Total Base (BST): ${totalBaseStats}`
                           : `Nível ${activePokemon.level || 50} • Base BST: ${totalBaseStats}`}
@@ -1945,11 +2090,11 @@ function EditTimeContent() {
                         onClick={() =>
                           setStatViewMode((prev) => (prev === 'base' ? 'atual' : 'base'))
                         }
-                        className="hgss-pc-btn-cream px-3 py-1.5 font-pixel-title text-[9px] uppercase cursor-pointer"
+                        className="hgss-pc-btn-cream px-2.5 py-1.5 font-pixel-title text-[8px] sm:text-[9px] uppercase cursor-pointer"
                       >
                         {statViewMode === 'base'
-                          ? `Ver Status Atual (Lv.${activePokemon.level || 50})`
-                          : 'Ver Status Base'}
+                          ? `Ver Atual (Lv.${activePokemon.level || 50})`
+                          : 'Ver Base'}
                       </button>
 
                       {statViewMode === 'atual' && (
@@ -1958,11 +2103,11 @@ function EditTimeContent() {
                             type="button"
                             onClick={handleClearAllEvs}
                             disabled={totalEvs === 0}
-                            className="hgss-pc-btn-red px-3 py-1.5 font-pixel-title text-[9px] uppercase disabled:opacity-40 cursor-pointer"
+                            className="hgss-pc-btn-red px-2.5 py-1.5 font-pixel-title text-[8px] sm:text-[9px] uppercase disabled:opacity-40 cursor-pointer"
                           >
                             Limpar EVs
                           </button>
-                          <span className="hgss-pc-strip px-2.5 py-1.5 font-pixel-title text-[9px] text-[#383430]">
+                          <span className="hgss-pc-strip px-2 py-1 font-pixel-title text-[8px] sm:text-[9px] text-[#383430]">
                             EVs: <strong className="text-[#c27803]">{totalEvs}</strong>/510
                           </span>
                         </>
@@ -1971,11 +2116,11 @@ function EditTimeContent() {
                   </div>
 
                   {statViewMode === 'atual' && (
-                    <div className="hgss-pc-strip p-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                      <div className="flex flex-wrap items-center gap-2.5">
+                    <div className="hgss-pc-strip p-2.5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="flex flex-wrap items-center gap-2">
                         <label
                           htmlFor="poke-nature"
-                          className="font-pixel-title text-[10px] uppercase text-[#383430]"
+                          className="font-pixel-title text-[9px] sm:text-[10px] uppercase text-[#383430]"
                         >
                           NATURE
                         </label>
@@ -1983,7 +2128,7 @@ function EditTimeContent() {
                           id="poke-nature"
                           value={activeNatureName}
                           onChange={(e) => updateActiveSlot({ nature: e.target.value })}
-                          className="hgss-pc-control px-3 py-1 capitalize"
+                          className="hgss-pc-control px-2.5 py-0.5 capitalize"
                         >
                           {NATURES.map(([natName]) => (
                             <option key={natName} value={natName}>
@@ -1993,7 +2138,7 @@ function EditTimeContent() {
                         </select>
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-3 font-pixel-body text-xl">
+                      <div className="flex flex-wrap items-center gap-3 font-pixel-body text-lg sm:text-xl">
                         {activeNatureInfo.plus ? (
                           <span>
                             Favorecido (+10%):{' '}
@@ -2002,7 +2147,7 @@ function EditTimeContent() {
                             </strong>
                           </span>
                         ) : (
-                          <span className="text-[#686258]">Natureza neutra (sem alteração)</span>
+                          <span className="text-[#686258]">Natureza neutra</span>
                         )}
                         {activeNatureInfo.minus && (
                           <span>
@@ -2016,7 +2161,7 @@ function EditTimeContent() {
                     </div>
                   )}
 
-                  <div className="space-y-2.5">
+                  <div className="space-y-2">
                     {(activePokemon.stats || []).map((st) => {
                       const key = st.name;
                       const baseVal = Number(st.base) || 0;
@@ -2051,11 +2196,11 @@ function EditTimeContent() {
                       return (
                         <div
                           key={key}
-                          className="grid grid-cols-1 gap-3 bg-[#fcfaf0] border-2 border-[#9c9480] p-3 lg:grid-cols-12 lg:items-center"
+                          className="grid grid-cols-1 gap-2 bg-[#fcfaf0] border-2 border-[#9c9480] p-2.5 lg:grid-cols-12 lg:items-center"
                         >
                           <div className="flex items-center gap-1.5 lg:col-span-2">
                             <span
-                              className={`font-pixel-title text-[10px] uppercase ${statNameColorClass}`}
+                              className={`font-pixel-title text-[9px] sm:text-[10px] uppercase ${statNameColorClass}`}
                             >
                               {STAT_LABELS[key] || key}
                             </span>
@@ -2075,7 +2220,7 @@ function EditTimeContent() {
                             <span className="w-9 sm:w-11 text-right font-pixel-title text-[10px] sm:text-xs text-[#262432]">
                               {displayedValue}
                             </span>
-                            <div className="h-4 flex-1 overflow-hidden bg-[#d6ceb6] border-2 border-[#585450]">
+                            <div className="h-3.5 flex-1 overflow-hidden bg-[#d6ceb6] border-2 border-[#585450]">
                               <div
                                 style={{ width: `${barPercent}%` }}
                                 className={`h-full transition-all duration-300 ${colorClass}`}
@@ -2137,31 +2282,13 @@ function EditTimeContent() {
                     })}
                   </div>
                 </div>
+              )}
 
-                {/* Seleção de Movimentos */}
-                <div className="hgss-pc-subpanel p-4 sm:p-5 space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#c8c0a8] pb-3">
-                    <div>
-                      <h3 className="font-pixel-title text-xs uppercase text-[#262432]">
-                        MOVIMENTOS ({(activePokemon.selectedMoves || []).length}/4)
-                      </h3>
-                      <p className="font-pixel-body text-xl text-[#585450]">
-                        {moveMethodFilter === 'level-up'
-                          ? 'Ordenado por nível de aprendizado'
-                          : moveMethodFilter === 'machine'
-                          ? 'Ordenado pelo número do TM / HM'
-                          : 'Ordenado em ordem alfabética (A–Z)'}
-                      </p>
-                    </div>
-                    {loadingMovesCatalog && (
-                      <span className="font-pixel-body text-xl text-[#c27803]">
-                        Carregando movimentos da PokéAPI...
-                      </span>
-                    )}
-                  </div>
-
+              {/* ABA 3: ATAQUES (4 Slots + Filtros + Lista) */}
+              {editorTab === 'ataques' && (
+                <div className="hgss-pc-subpanel p-3.5 sm:p-4 space-y-3">
                   {/* 4 Slots de Movimentos Selecionados */}
-                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
                     {Array.from({ length: 4 }).map((_, mIdx) => {
                       const chosenMove = (activePokemon.selectedMoves || [])[mIdx];
                       const chosenMeta = chosenMove ? moveMetaCache[chosenMove] : null;
@@ -2174,13 +2301,16 @@ function EditTimeContent() {
                           style={
                             chosenColor
                               ? {
-                                  borderColor: chosenColor,
+                                  borderTopColor: chosenColor,
+                                  borderRightColor: chosenColor,
+                                  borderBottomColor: chosenColor,
+                                  borderLeftColor: chosenColor,
                                   borderLeftWidth: '6px',
                                   backgroundColor: `${chosenColor}20`
                                 }
                               : undefined
                           }
-                          className="flex items-center justify-between gap-2 bg-[#fcfaf0] border-2 border-[#585450] px-2.5 py-2 shadow-[inset_0_2px_0_rgba(255,255,255,0.75)] transition-colors"
+                          className="flex items-center justify-between gap-2 bg-[#fcfaf0] border-2 border-[#585450] px-2.5 py-1.5 shadow-[inset_0_2px_0_rgba(255,255,255,0.75)] transition-colors"
                         >
                           {chosenMove ? (
                             <>
@@ -2189,9 +2319,7 @@ function EditTimeContent() {
                                   {chosenMove.replaceAll('-', ' ')}
                                 </span>
                                 <div className="flex flex-wrap items-center gap-1">
-                                  {chosenType && (
-                                    <HgssTypeBadge type={chosenType} size="sm" />
-                                  )}
+                                  {chosenType && <HgssTypeBadge type={chosenType} size="sm" />}
                                   {chosenMeta?.damageClass && (
                                     <HgssCategoryBadge category={chosenMeta.damageClass} />
                                   )}
@@ -2226,30 +2354,36 @@ function EditTimeContent() {
                   </div>
 
                   {/* Busca e Filtro de Movimentos */}
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                     <input
                       type="text"
                       value={moveSearch}
                       onChange={(e) => setMoveSearch(e.target.value)}
                       placeholder="Buscar movimento ou TM/HM..."
-                      className="hgss-pc-control px-3 py-1.5 sm:col-span-2"
+                      className="hgss-pc-control px-3 py-1 sm:col-span-2"
                     />
 
                     <select
                       value={moveMethodFilter}
                       onChange={(e) => setMoveMethodFilter(e.target.value)}
-                      className="hgss-pc-control px-2.5 py-1.5"
+                      className="hgss-pc-control px-2.5 py-1"
                     >
-                      <option value="all">Todos (Ordem Alfabética)</option>
-                      <option value="level-up">Nível (Ordem de Nível)</option>
-                      <option value="machine">TM/HM (Ordem TM/HM)</option>
+                      <option value="all">Todos (A–Z)</option>
+                      <option value="level-up">Nível (Lv.)</option>
+                      <option value="machine">TM / HM</option>
                       <option value="egg">Ovo (Egg Move)</option>
-                      <option value="tutor">Tutor de Movimentos</option>
+                      <option value="tutor">Tutor</option>
                     </select>
                   </div>
 
+                  {loadingMovesCatalog && (
+                    <p className="font-pixel-body text-lg text-[#c27803]">
+                      Carregando movimentos da PokéAPI...
+                    </p>
+                  )}
+
                   {/* Lista de Movimentos Disponíveis */}
-                  <div className="grid max-h-96 grid-cols-1 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-3">
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
                     {filteredMoves.map((moveItem) => {
                       const moveName = moveItem.name;
                       const methods = moveItem.methods || [];
@@ -2271,19 +2405,17 @@ function EditTimeContent() {
                                   borderBottomColor: isChecked ? '#16a34a' : typeColor,
                                   borderLeftColor: isChecked ? '#16a34a' : typeColor,
                                   borderLeftWidth: '6px',
-                                  backgroundColor: isChecked
-                                    ? '#dcfce7'
-                                    : `${typeColor}1a`
+                                  backgroundColor: isChecked ? '#dcfce7' : `${typeColor}1a`
                                 }
                               : undefined
                           }
                           className={`flex items-center justify-between gap-2 border-2 p-2.5 shadow-[inset_0_2px_0_rgba(255,255,255,0.65)] transition-all duration-150 ${
                             isChecked
-                              ? 'bg-[#dcfce7] border-[#166534] ring-2 ring-[#16a34a]/35'
+                              ? 'bg-[#dcfce7] border-[#16a34a] ring-2 ring-[#16a34a]/35'
                               : 'bg-[#fcfaf0] border-[#9c9480]'
                           }`}
                         >
-                          <div className="min-w-0 space-y-1.5">
+                          <div className="min-w-0 space-y-1">
                             <p className="truncate font-pixel-title text-[9px] capitalize text-[#262432]">
                               {moveName.replaceAll('-', ' ')}
                             </p>
@@ -2321,9 +2453,7 @@ function EditTimeContent() {
                                     <span
                                       key={methodKey}
                                       style={
-                                        typeColor
-                                          ? { borderColor: typeColor }
-                                          : undefined
+                                        typeColor ? { borderColor: typeColor } : undefined
                                       }
                                       className="bg-[#fcfaf0]/90 border border-[#888274] px-1.5 py-0.5 font-pixel-title text-[7px] text-[#383430]"
                                     >
@@ -2360,11 +2490,11 @@ function EditTimeContent() {
                     )}
                   </div>
                 </div>
-              </section>
-            )}
-          </>
-        )}
-      </div>
+              )}
+            </div>
+          </section>
+        </div>
+      )}
     </main>
   );
 }
