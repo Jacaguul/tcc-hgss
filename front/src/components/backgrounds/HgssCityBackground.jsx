@@ -1,11 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
-
-// 16-bit widescreen internal resolution (480x270 = crisp 4x integer scale on 1080p)
-const W = 480;
-const H = 270;
-const GROUND_Y = 196;
+import { useEffect, useRef, useState } from 'react';
 
 // 4x4 Ordered Bayer dithering matrix for authentic 16-bit SNES/DS gradients
 const BAYER_4 = [
@@ -69,6 +64,20 @@ function drawPixelEllipse(ctx, cx, cy, rx, ry, color) {
 
 export default function HgssCityBackground({ timeOfDay = 'day' }) {
   const canvasRef = useRef(null);
+  const [isPortrait, setIsPortrait] = useState(false);
+
+  useEffect(() => {
+    function handleResize() {
+      setIsPortrait(window.innerWidth < window.innerHeight);
+    }
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  const W = isPortrait ? 240 : 480;
+  const H = isPortrait ? 426 : 270;
+  const GROUND_Y = isPortrait ? 318 : 196;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -80,9 +89,9 @@ export default function HgssCityBackground({ timeOfDay = 'day' }) {
     const isNight = timeOfDay === 'night';
 
     // Pre-generate 16-bit twinkling stars
-    const stars = Array.from({ length: 76 }, (_, i) => ({
+    const stars = Array.from({ length: isPortrait ? 58 : 76 }, (_, i) => ({
       x: (i * 71 + 13) % W,
-      y: (i * 29 + 7) % 130,
+      y: (i * 29 + 7) % Math.floor(GROUND_Y * 0.66),
       phase: (i * 11) % 32,
       size: i % 5 === 0 ? 2 : 1,
       tint: i % 4 === 0 ? '#bae6fd' : i % 7 === 0 ? '#fef08a' : '#ffffff',
@@ -90,27 +99,29 @@ export default function HgssCityBackground({ timeOfDay = 'day' }) {
 
     // Two parallax cloud layers (far + near)
     const clouds = [
-      { x: 22, y: 34, scale: 1.0, speed: 0.06, layer: 0 },
-      { x: 162, y: 22, scale: 1.25, speed: 0.05, layer: 0 },
-      { x: 310, y: 36, scale: 1.1, speed: 0.07, layer: 0 },
-      { x: 430, y: 24, scale: 0.95, speed: 0.05, layer: 0 },
-      { x: 84, y: 64, scale: 1.3, speed: 0.12, layer: 1 },
-      { x: 256, y: 58, scale: 1.15, speed: 0.1, layer: 1 },
-      { x: 398, y: 68, scale: 1.05, speed: 0.13, layer: 1 },
+      { x: W * 0.05, y: GROUND_Y * 0.17, scale: isPortrait ? 0.78 : 1.0, speed: 0.06, layer: 0 },
+      { x: W * 0.36, y: GROUND_Y * 0.11, scale: isPortrait ? 0.9 : 1.25, speed: 0.05, layer: 0 },
+      { x: W * 0.66, y: GROUND_Y * 0.19, scale: isPortrait ? 0.8 : 1.1, speed: 0.07, layer: 0 },
+      { x: W * 0.9, y: GROUND_Y * 0.12, scale: isPortrait ? 0.75 : 0.95, speed: 0.05, layer: 0 },
+      { x: W * 0.18, y: GROUND_Y * 0.32, scale: isPortrait ? 0.92 : 1.3, speed: 0.12, layer: 1 },
+      { x: W * 0.56, y: GROUND_Y * 0.29, scale: isPortrait ? 0.85 : 1.15, speed: 0.1, layer: 1 },
+      { x: W * 0.84, y: GROUND_Y * 0.35, scale: isPortrait ? 0.8 : 1.05, speed: 0.13, layer: 1 },
     ];
 
-    // Chimney smoke puffs
-    const smokes = [
-      { bx: 84, by: GROUND_Y - 46, offset: 0 },
-      { bx: 84, by: GROUND_Y - 46, offset: 22 },
-      { bx: 384, by: GROUND_Y - 46, offset: 11 },
-      { bx: 384, by: GROUND_Y - 46, offset: 33 },
-    ];
+    // Chimney smoke puffs (landscape houses)
+    const smokes = isPortrait
+      ? []
+      : [
+          { bx: 84, by: GROUND_Y - 46, offset: 0 },
+          { bx: 84, by: GROUND_Y - 46, offset: 22 },
+          { bx: 384, by: GROUND_Y - 46, offset: 11 },
+          { bx: 384, by: GROUND_Y - 46, offset: 33 },
+        ];
 
     // Ambient particles: daytime blossom petals vs nighttime golden fireflies
-    const ambients = Array.from({ length: 30 }, (_, i) => ({
+    const ambients = Array.from({ length: isPortrait ? 22 : 30 }, (_, i) => ({
       x: (i * 47 + 19) % W,
-      y: 88 + ((i * 23) % 156),
+      y: Math.floor(GROUND_Y * 0.45) + ((i * 23) % Math.floor(H * 0.55)),
       vx: isNight ? (i % 2 === 0 ? 0.13 : -0.11) : -0.2 - (i % 3) * 0.05,
       vy: isNight ? 0 : 0.15 + (i % 3) * 0.04,
       phase: i * 0.85,
@@ -545,6 +556,8 @@ export default function HgssCityBackground({ timeOfDay = 'day' }) {
       ctx.drawImage(skyCanvas, 0, 0);
 
       // 2. Celestial bodies & 4-point twinkling stars
+      const skyObjX = isPortrait ? 186 : 396;
+      const skyObjY = isPortrait ? 66 : 48;
       if (isNight) {
         for (const s of stars) {
           const blink = (tick + s.phase) % 32;
@@ -559,21 +572,21 @@ export default function HgssCityBackground({ timeOfDay = 'day' }) {
         }
         // Detailed 16-bit Full Moon
         const pulse = (tick >> 4) % 2;
-        drawPixelCircle(ctx, 396, 48, 26 + pulse * 2, 'rgba(186, 230, 253, 0.12)');
-        drawPixelCircle(ctx, 396, 48, 19, 'rgba(224, 242, 254, 0.2)');
-        drawPixelCircle(ctx, 396, 48, 14, '#cbd5e1');
-        drawPixelCircle(ctx, 395, 47, 12, '#f1f5f9');
-        drawPixelCircle(ctx, 394, 46, 9, '#ffffff');
-        drawPixelCircle(ctx, 399, 45, 3, '#cbd5e1');
-        drawPixelCircle(ctx, 392, 52, 2, '#94a3b8');
+        drawPixelCircle(ctx, skyObjX, skyObjY, 26 + pulse * 2, 'rgba(186, 230, 253, 0.12)');
+        drawPixelCircle(ctx, skyObjX, skyObjY, 19, 'rgba(224, 242, 254, 0.2)');
+        drawPixelCircle(ctx, skyObjX, skyObjY, 14, '#cbd5e1');
+        drawPixelCircle(ctx, skyObjX - 1, skyObjY - 1, 12, '#f1f5f9');
+        drawPixelCircle(ctx, skyObjX - 2, skyObjY - 2, 9, '#ffffff');
+        drawPixelCircle(ctx, skyObjX + 3, skyObjY - 3, 3, '#cbd5e1');
+        drawPixelCircle(ctx, skyObjX - 4, skyObjY + 4, 2, '#94a3b8');
       } else {
         // Detailed 16-bit Sun
         const pulse = (tick >> 4) % 2;
-        drawPixelCircle(ctx, 396, 46, 30 + pulse * 2, 'rgba(254, 240, 138, 0.2)');
-        drawPixelCircle(ctx, 396, 46, 22 + pulse, 'rgba(253, 224, 71, 0.3)');
-        drawPixelCircle(ctx, 396, 46, 15, '#fbbf24');
-        drawPixelCircle(ctx, 396, 46, 12, '#fde047');
-        drawPixelCircle(ctx, 395, 45, 8, '#fef9c3');
+        drawPixelCircle(ctx, skyObjX, skyObjY, 30 + pulse * 2, 'rgba(254, 240, 138, 0.2)');
+        drawPixelCircle(ctx, skyObjX, skyObjY, 22 + pulse, 'rgba(253, 224, 71, 0.3)');
+        drawPixelCircle(ctx, skyObjX, skyObjY, 15, '#fbbf24');
+        drawPixelCircle(ctx, skyObjX, skyObjY, 12, '#fde047');
+        drawPixelCircle(ctx, skyObjX - 1, skyObjY - 1, 8, '#fef9c3');
       }
 
       // 3. Far parallax clouds
@@ -586,8 +599,8 @@ export default function HgssCityBackground({ timeOfDay = 'day' }) {
 
       // 4. Distant mountains, Goldenrod Radio Tower & New Bark Windmill
       drawBackgroundHills();
-      drawRadioTower(222, GROUND_Y - 12, tick);
-      drawWindmill16(122, GROUND_Y - 12, tick);
+      drawRadioTower(isPortrait ? 132 : 222, GROUND_Y - 12, tick);
+      drawWindmill16(isPortrait ? 52 : 122, GROUND_Y - 12, tick);
 
       // 5. Near parallax clouds
       for (const c of clouds) {
@@ -632,39 +645,47 @@ export default function HgssCityBackground({ timeOfDay = 'day' }) {
         );
       }
 
-      // 9. Detailed 16-bit Town Buildings & Trees
-      drawJohtoTree16(18, GROUND_Y + 2, 1.05);
-      drawJohtoHouse16(
-        40,
-        GROUND_Y + 2,
-        isNight ? '#3d1d26' : '#9c3e20',
-        isNight ? '#5c2b38' : '#d96634',
-        isNight ? '#824050' : '#f59e4c'
-      );
-      drawJohtoTree16(112, GROUND_Y + 4, 0.95);
-      drawPokemonCenter16(138, GROUND_Y + 3);
-      drawJohtoTree16(238, GROUND_Y + 4, 1.0);
-      drawPokeMart16(260, GROUND_Y + 3);
-      drawJohtoHouse16(
-        342,
-        GROUND_Y + 2,
-        isNight ? '#16303d' : '#115e59',
-        isNight ? '#244a5c' : '#0f766e',
-        isNight ? '#3a6f87' : '#2dd4bf'
-      );
-      drawJohtoTree16(418, GROUND_Y + 3, 1.1);
-      drawJohtoTree16(456, GROUND_Y + 4, 1.0);
+      // 9. Detailed 16-bit Town Buildings & Trees (responsive for portrait vs landscape)
+      if (isPortrait) {
+        drawJohtoTree16(14, GROUND_Y + 3, 0.9);
+        drawPokemonCenter16(30, GROUND_Y + 3);
+        drawJohtoTree16(128, GROUND_Y + 4, 0.9);
+        drawPokeMart16(146, GROUND_Y + 3);
+        drawJohtoTree16(228, GROUND_Y + 3, 0.95);
+      } else {
+        drawJohtoTree16(18, GROUND_Y + 2, 1.05);
+        drawJohtoHouse16(
+          40,
+          GROUND_Y + 2,
+          isNight ? '#3d1d26' : '#9c3e20',
+          isNight ? '#5c2b38' : '#d96634',
+          isNight ? '#824050' : '#f59e4c'
+        );
+        drawJohtoTree16(112, GROUND_Y + 4, 0.95);
+        drawPokemonCenter16(138, GROUND_Y + 3);
+        drawJohtoTree16(238, GROUND_Y + 4, 1.0);
+        drawPokeMart16(260, GROUND_Y + 3);
+        drawJohtoHouse16(
+          342,
+          GROUND_Y + 2,
+          isNight ? '#16303d' : '#115e59',
+          isNight ? '#244a5c' : '#0f766e',
+          isNight ? '#3a6f87' : '#2dd4bf'
+        );
+        drawJohtoTree16(418, GROUND_Y + 3, 1.1);
+        drawJohtoTree16(456, GROUND_Y + 4, 1.0);
 
-      // White Picket Fences
-      ctx.fillStyle = isNight ? '#7c8ba6' : '#f8fafc';
-      for (let fx = 100; fx < 134; fx += 6) {
-        ctx.fillRect(fx, GROUND_Y - 5, 3, 8);
+        // White Picket Fences
+        ctx.fillStyle = isNight ? '#7c8ba6' : '#f8fafc';
+        for (let fx = 100; fx < 134; fx += 6) {
+          ctx.fillRect(fx, GROUND_Y - 5, 3, 8);
+        }
+        ctx.fillRect(98, GROUND_Y - 3, 38, 2);
+        for (let fx = 330; fx < 340; fx += 5) {
+          ctx.fillRect(fx, GROUND_Y - 5, 3, 8);
+        }
+        ctx.fillRect(328, GROUND_Y - 3, 14, 2);
       }
-      ctx.fillRect(98, GROUND_Y - 3, 38, 2);
-      for (let fx = 330; fx < 340; fx += 5) {
-        ctx.fillRect(fx, GROUND_Y - 5, 3, 8);
-      }
-      ctx.fillRect(328, GROUND_Y - 3, 14, 2);
 
       // 10. Detailed 16-bit Cobblestone Avenue (y: GROUND_Y+6 .. H)
       const roadY = GROUND_Y + 8;
@@ -715,7 +736,8 @@ export default function HgssCityBackground({ timeOfDay = 'day' }) {
       }
 
       // 11. Ornate 16-bit Streetlamps
-      for (const lx of [34, 130, 248, 336, 446]) {
+      const lampPositions = isPortrait ? [24, 122, 218] : [34, 130, 248, 336, 446];
+      for (const lx of lampPositions) {
         drawStreetLamp16(lx, roadY + 2);
       }
 
@@ -753,7 +775,7 @@ export default function HgssCityBackground({ timeOfDay = 'day' }) {
 
     animId = requestAnimationFrame(render);
     return () => cancelAnimationFrame(animId);
-  }, [timeOfDay]);
+  }, [timeOfDay, W, H, GROUND_Y, isPortrait]);
 
   return (
     <div className="fixed inset-0 z-0 overflow-hidden bg-[#080d22] transition-colors duration-500">

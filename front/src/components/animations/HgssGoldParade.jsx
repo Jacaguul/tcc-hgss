@@ -84,9 +84,9 @@ export default function HgssGoldParade({ timeOfDay = 'day' }) {
       className="relative z-10 w-full mt-auto pt-1 pb-5 sm:pb-7 overflow-hidden select-none pointer-events-none"
     >
       {/* Walking Track */}
-      <div className="relative w-full h-28 sm:h-32 overflow-hidden">
+      <div className="relative w-full h-24 sm:h-32 overflow-hidden">
         <div
-          className={`hgss-parade-track absolute bottom-3 left-0 flex items-end gap-5 sm:gap-8 ${
+          className={`hgss-parade-track absolute bottom-2 sm:bottom-3 left-0 flex items-end gap-3.5 sm:gap-8 ${
             isNight ? 'brightness-90' : 'brightness-100'
           }`}
         >
@@ -99,7 +99,7 @@ export default function HgssGoldParade({ timeOfDay = 'day' }) {
               {/* Official 2-frame Animated HGSS Emotion Bubble */}
               {poke.emotion && (
                 <div
-                  className="hgss-emote-bubble mb-1 h-8 w-8 sm:h-9 sm:w-9 flex items-center justify-center"
+                  className="hgss-emote-bubble mb-0.5 sm:mb-1 h-6 w-6 sm:h-9 sm:w-9 flex items-center justify-center"
                   style={{ animationDelay: poke.delay }}
                 >
                   {poke.emotion.map((src, eIdx) => (
@@ -107,7 +107,7 @@ export default function HgssGoldParade({ timeOfDay = 'day' }) {
                       key={src}
                       src={src}
                       alt={`Reação de ${poke.name}`}
-                      className={`h-8 w-8 sm:h-9 sm:w-9 object-contain drop-shadow-[0_2px_0_rgba(12,14,26,0.4)] ${
+                      className={`h-6 w-6 sm:h-9 sm:w-9 object-contain drop-shadow-[0_2px_0_rgba(12,14,26,0.4)] ${
                         emoteFrame === eIdx ? 'block' : 'hidden'
                       }`}
                       style={{ imageRendering: 'pixelated' }}
@@ -120,24 +120,24 @@ export default function HgssGoldParade({ timeOfDay = 'day' }) {
                 <img
                   src={poke.src}
                   alt={poke.name}
-                  className="h-14 sm:h-[4.5rem] w-auto max-w-none drop-shadow-[0_3px_0_rgba(12,14,26,0.45)]"
+                  className="h-11 sm:h-[4.5rem] w-auto max-w-none drop-shadow-[0_3px_0_rgba(12,14,26,0.45)]"
                   style={{ imageRendering: 'pixelated' }}
                 />
               </div>
               {/* Ground Shadow */}
-              <div className="w-12 h-1.5 bg-[#0a0c18]/40 -mt-1" />
+              <div className="w-9 sm:w-12 h-1.5 bg-[#0a0c18]/40 -mt-1" />
             </div>
           ))}
 
           {/* Protagonist Gold (3-frame cropped sprite walk animation) leading the parade */}
-          <div className="relative flex flex-col items-center justify-end ml-3">
-            <div className="relative h-16 sm:h-20 flex items-end justify-center">
+          <div className="relative flex flex-col items-center justify-end ml-2 sm:ml-3">
+            <div className="relative h-13 sm:h-20 flex items-end justify-center">
               {GOLD_FRAMES.map((src, idx) => (
                 <img
                   key={src}
                   src={src}
                   alt="Protagonista Gold caminhando"
-                  className={`h-16 sm:h-20 w-auto max-w-none drop-shadow-[0_3px_0_rgba(12,14,26,0.5)] ${
+                  className={`h-13 sm:h-20 w-auto max-w-none drop-shadow-[0_3px_0_rgba(12,14,26,0.5)] ${
                     activeFrame === idx ? 'block' : 'hidden'
                   }`}
                   style={{ imageRendering: 'pixelated' }}
@@ -145,7 +145,7 @@ export default function HgssGoldParade({ timeOfDay = 'day' }) {
               ))}
             </div>
             {/* Ground Shadow */}
-            <div className="w-12 h-2 bg-[#0a0c18]/45 -mt-1" />
+            <div className="w-9 sm:w-12 h-1.5 sm:h-2 bg-[#0a0c18]/45 -mt-1" />
           </div>
         </div>
       </div>

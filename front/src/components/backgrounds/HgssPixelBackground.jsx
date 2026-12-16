@@ -1,11 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
-
-// 16-bit widescreen internal resolution (480x270 = crisp 4x integer scale on 1080p)
-const W = 480;
-const H = 270;
-const HORIZON_Y = 186;
+import { useEffect, useRef, useState } from 'react';
 
 // 4x4 Ordered Bayer dithering matrix for lush 16-bit SNES/DS gradients
 const BAYER_4 = [
@@ -77,6 +72,20 @@ function drawPixelEllipse(ctx, cx, cy, rx, ry, color) {
 
 export default function HgssPixelBackground({ theme = 'dual' }) {
   const canvasRef = useRef(null);
+  const [isPortrait, setIsPortrait] = useState(false);
+
+  useEffect(() => {
+    function handleResize() {
+      setIsPortrait(window.innerWidth < window.innerHeight);
+    }
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  const W = isPortrait ? 240 : 480;
+  const H = isPortrait ? 426 : 270;
+  const HORIZON_Y = isPortrait ? 296 : 186;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -87,9 +96,9 @@ export default function HgssPixelBackground({ theme = 'dual' }) {
     ctx.imageSmoothingEnabled = false;
 
     // Pre-generate deterministic 16-bit stars
-    const stars = Array.from({ length: 72 }, (_, i) => ({
+    const stars = Array.from({ length: isPortrait ? 56 : 72 }, (_, i) => ({
       x: (i * 67 + 19) % W,
-      y: (i * 31 + 9) % 126,
+      y: (i * 31 + 9) % Math.floor(HORIZON_Y * 0.68),
       phase: (i * 11) % 32,
       size: i % 5 === 0 ? 2 : 1,
       tint: i % 4 === 0 ? '#bae6fd' : i % 7 === 0 ? '#fef08a' : '#ffffff',
@@ -97,17 +106,17 @@ export default function HgssPixelBackground({ theme = 'dual' }) {
 
     // Two parallax cloud layers (far + near)
     const clouds = [
-      { x: 24, y: 38, scale: 1.0, speed: 0.08, layer: 0 },
-      { x: 155, y: 26, scale: 1.2, speed: 0.06, layer: 0 },
-      { x: 300, y: 42, scale: 1.1, speed: 0.07, layer: 0 },
-      { x: 418, y: 24, scale: 0.9, speed: 0.05, layer: 0 },
-      { x: 85, y: 70, scale: 1.35, speed: 0.14, layer: 1 },
-      { x: 248, y: 62, scale: 1.25, speed: 0.12, layer: 1 },
-      { x: 392, y: 76, scale: 1.15, speed: 0.15, layer: 1 },
+      { x: W * 0.06, y: HORIZON_Y * 0.2, scale: isPortrait ? 0.8 : 1.0, speed: 0.08, layer: 0 },
+      { x: W * 0.36, y: HORIZON_Y * 0.14, scale: isPortrait ? 0.9 : 1.2, speed: 0.06, layer: 0 },
+      { x: W * 0.68, y: HORIZON_Y * 0.23, scale: isPortrait ? 0.85 : 1.1, speed: 0.07, layer: 0 },
+      { x: W * 0.9, y: HORIZON_Y * 0.13, scale: isPortrait ? 0.75 : 0.9, speed: 0.05, layer: 0 },
+      { x: W * 0.18, y: HORIZON_Y * 0.37, scale: isPortrait ? 0.95 : 1.35, speed: 0.14, layer: 1 },
+      { x: W * 0.54, y: HORIZON_Y * 0.33, scale: isPortrait ? 0.9 : 1.25, speed: 0.12, layer: 1 },
+      { x: W * 0.84, y: HORIZON_Y * 0.41, scale: isPortrait ? 0.85 : 1.15, speed: 0.15, layer: 1 },
     ];
 
     // Ecruteak autumn maple leaves & glowing golden/silver feathers
-    const particles = Array.from({ length: 38 }, (_, i) => ({
+    const particles = Array.from({ length: isPortrait ? 26 : 38 }, (_, i) => ({
       x: (i * 43 + 13) % W,
       y: (i * 29) % H,
       vx: -0.22 - (i % 4) * 0.06,
@@ -118,63 +127,54 @@ export default function HgssPixelBackground({ theme = 'dual' }) {
     }));
 
     // Specular water glints
-    const glints = Array.from({ length: 36 }, (_, i) => ({
+    const glints = Array.from({ length: isPortrait ? 26 : 36 }, (_, i) => ({
       x: (i * 59 + 7) % W,
-      y: HORIZON_Y + 4 + ((i * 17) % (H - HORIZON_Y - 12)),
+      y: HORIZON_Y + 4 + ((i * 17) % Math.max(12, H - HORIZON_Y - 12)),
       phase: (i * 7) % 24,
     }));
 
-    // Pre-render static 16-bit Bayer-dithered sky + distant mountain backdrop into an offscreen buffer
+    // Pre-render static 16-bit Bayer-dithered sky
     const skyCanvas = document.createElement('canvas');
     skyCanvas.width = W;
     skyCanvas.height = HORIZON_Y + 4;
     const skyCtx = skyCanvas.getContext('2d', { alpha: false });
 
-    function buildSkyBuffer() {
-      const bands = HG_SKY.length - 1;
-      for (let y = 0; y < HORIZON_Y + 4; y++) {
-        const ty = Math.min(1, y / (HORIZON_Y - 1));
-        const bandF = ty * bands;
-        const idx = Math.min(bands - 1, Math.floor(bandF));
-        const frac = bandF - idx;
+    const bands = HG_SKY.length - 1;
+    for (let y = 0; y < HORIZON_Y + 4; y++) {
+      const ty = Math.min(1, y / (HORIZON_Y - 1));
+      const bandF = ty * bands;
+      const idx = Math.min(bands - 1, Math.floor(bandF));
+      const frac = bandF - idx;
 
-        for (let x = 0; x < W; x++) {
-          let mixSS = 0;
-          if (theme === 'ss') {
-            mixSS = 1;
-          } else if (theme === 'hg') {
-            mixSS = 0;
-          } else {
-            const rawMix = (x / (W - 1) - 0.18) / 0.64;
-            mixSS = Math.max(0, Math.min(1, rawMix));
-          }
-
-          const d = bayer4(x, y);
-          const bandIdx = frac > d ? idx + 1 : idx;
-
-          const hgCol = HG_SKY[bandIdx];
-          const ssCol = SS_SKY[bandIdx];
-
-          let finalCol;
-          if (mixSS <= 0.01) {
-            finalCol = hgCol;
-          } else if (mixSS >= 0.99) {
-            finalCol = ssCol;
-          } else {
-            const ditheredMix =
-              mixSS > d ? Math.min(1, mixSS + 0.14) : Math.max(0, mixSS - 0.14);
-            finalCol = lerpColor(hgCol, ssCol, ditheredMix);
-          }
-
-          skyCtx.fillStyle = rgbStr(finalCol);
-          skyCtx.fillRect(x, y, 1, 1);
+      for (let x = 0; x < W; x++) {
+        let mixSS = 0;
+        if (theme === 'ss') mixSS = 1;
+        else if (theme === 'hg') mixSS = 0;
+        else {
+          const rawMix = (x / (W - 1) - 0.18) / 0.64;
+          mixSS = Math.max(0, Math.min(1, rawMix));
         }
+
+        const d = bayer4(x, y);
+        const bandIdx = frac > d ? idx + 1 : idx;
+
+        const hgCol = HG_SKY[bandIdx];
+        const ssCol = SS_SKY[bandIdx];
+
+        let finalCol;
+        if (mixSS <= 0.01) finalCol = hgCol;
+        else if (mixSS >= 0.99) finalCol = ssCol;
+        else {
+          const ditheredMix =
+            mixSS > d ? Math.min(1, mixSS + 0.14) : Math.max(0, mixSS - 0.14);
+          finalCol = lerpColor(hgCol, ssCol, ditheredMix);
+        }
+
+        skyCtx.fillStyle = rgbStr(finalCol);
+        skyCtx.fillRect(x, y, 1, 1);
       }
     }
 
-    buildSkyBuffer();
-
-    // 16-bit layered fluffy cloud
     function drawCloud16(c) {
       const cx = Math.floor(c.x);
       const cy = Math.floor(c.y);
@@ -193,15 +193,12 @@ export default function HgssPixelBackground({ theme = 'dual' }) {
         { dx: 22 * s, dy: 3 * s, rx: 9 * s, ry: 4 * s },
       ];
 
-      // Shadow underside
       for (const l of lobes) {
         drawPixelEllipse(ctx, cx + l.dx, cy + l.dy + 2, Math.round(l.rx), Math.round(l.ry), shadowCol);
       }
-      // Midtone body
       for (const l of lobes) {
         drawPixelEllipse(ctx, cx + l.dx, cy + l.dy, Math.round(l.rx), Math.round(l.ry), midCol);
       }
-      // Lit upper half
       for (const l of lobes) {
         drawPixelEllipse(
           ctx,
@@ -212,20 +209,17 @@ export default function HgssPixelBackground({ theme = 'dual' }) {
           litCol
         );
       }
-      // Top specular rim
       drawPixelEllipse(ctx, cx - 4 * s, cy - 4 * s, Math.round(9 * s), Math.round(3 * s), rimCol);
       drawPixelEllipse(ctx, cx + 10 * s, cy - 2 * s, Math.round(7 * s), Math.round(2 * s), rimCol);
     }
 
-    // 16-bit faceted parallax mountain ranges
     function drawMountains() {
-      // Far atmospheric range
       for (let x = 0; x < W; x += 2) {
         const ridge =
           18 +
           Math.floor(
-            Math.sin(x * 0.018 + 0.6) * 14 +
-              Math.cos(x * 0.043) * 8 +
+            Math.sin(x * 0.022 + 0.6) * 14 +
+              Math.cos(x * 0.048) * 8 +
               Math.sin(x * 0.09) * 3
           );
         const isSS = theme === 'ss' || (theme === 'dual' && x > W * 0.52);
@@ -233,15 +227,12 @@ export default function HgssPixelBackground({ theme = 'dual' }) {
         ctx.fillRect(x, HORIZON_Y - ridge, 2, ridge + 2);
       }
 
-      // Nearer shaded peaks with directional rim highlights
       for (let x = 0; x < W; x += 2) {
         const slope =
-          Math.cos(x * 0.028) * 0.028 * 14 - Math.sin(x * 0.065) * 0.065 * 7;
+          Math.cos(x * 0.032) * 0.032 * 14 - Math.sin(x * 0.07) * 0.07 * 7;
         const h =
           11 +
-          Math.floor(
-            Math.sin(x * 0.028) * 11 + Math.cos(x * 0.065) * 6
-          );
+          Math.floor(Math.sin(x * 0.032) * 11 + Math.cos(x * 0.07) * 6);
         const isSS = theme === 'ss' || (theme === 'dual' && x > W * 0.48);
 
         if (isSS) {
@@ -251,7 +242,6 @@ export default function HgssPixelBackground({ theme = 'dual' }) {
         }
         ctx.fillRect(x, HORIZON_Y - h, 2, h + 2);
 
-        // Rim highlight pixel on peak crest
         if (isSS && slope > 0.12) {
           ctx.fillStyle = '#6485b5';
           ctx.fillRect(x, HORIZON_Y - h, 2, 2);
@@ -262,9 +252,7 @@ export default function HgssPixelBackground({ theme = 'dual' }) {
       }
     }
 
-    // 16-bit Autumn Maple Tree cluster
     function drawMapleTree(tx, ty, scale, variant) {
-      // Trunk
       ctx.fillStyle = '#24121c';
       ctx.fillRect(tx - 1, ty - Math.round(9 * scale), 3, Math.round(10 * scale));
       ctx.fillStyle = '#4a2520';
@@ -285,189 +273,110 @@ export default function HgssPixelBackground({ theme = 'dual' }) {
       drawPixelCircle(ctx, tx + Math.round(2 * scale), ty - Math.round(14 * scale), Math.max(2, r - 2), pal[3]);
     }
 
-    // Detailed 16-bit Ecruteak Bell Tower (Tin Tower) + Torii Gate + Autumn Grove
     function drawBellTower16(baseX, baseY, frameTick) {
-      // Layered terraced hill
-      drawPixelEllipse(ctx, baseX + 8, baseY + 4, 72, 18, '#1a1122');
-      drawPixelEllipse(ctx, baseX + 6, baseY - 2, 58, 14, '#29172b');
-      drawPixelEllipse(ctx, baseX + 6, baseY - 7, 42, 10, '#3d1f2e');
+      const s = isPortrait ? 0.72 : 1;
+      drawPixelEllipse(ctx, baseX + 6 * s, baseY + 4, Math.round(68 * s), Math.round(16 * s), '#1a1122');
+      drawPixelEllipse(ctx, baseX + 4 * s, baseY - 2, Math.round(54 * s), Math.round(12 * s), '#29172b');
+      drawPixelEllipse(ctx, baseX + 4 * s, baseY - 6, Math.round(38 * s), Math.round(9 * s), '#3d1f2e');
 
-      // Warm sunset rim on hill crest
-      ctx.fillStyle = '#9a3b2c';
-      ctx.fillRect(baseX - 24, baseY - 16, 62, 2);
+      drawMapleTree(Math.round(baseX - 34 * s), baseY - 3, 1.0 * s, 0);
+      drawMapleTree(Math.round(baseX + 34 * s), baseY - 5, 1.0 * s, 2);
 
-      // Back autumn maple grove
-      drawMapleTree(baseX - 38, baseY - 4, 1.15, 0);
-      drawMapleTree(baseX - 25, baseY - 10, 1.0, 1);
-      drawMapleTree(baseX + 38, baseY - 8, 1.1, 2);
-      drawMapleTree(baseX + 50, baseY - 2, 1.25, 1);
-
-      // Classic Ecruteak Red Torii Gate on the right hillside path
-      const gx = baseX + 32;
-      const gy = baseY - 6;
-      ctx.fillStyle = '#7f1d1d';
-      ctx.fillRect(gx - 7, gy - 12, 2, 12);
-      ctx.fillRect(gx + 5, gy - 12, 2, 12);
-      ctx.fillStyle = '#dc2626';
-      ctx.fillRect(gx - 10, gy - 14, 20, 2);
-      ctx.fillRect(gx - 8, gy - 10, 16, 2);
-      ctx.fillStyle = '#18101c';
-      ctx.fillRect(gx - 11, gy - 15, 22, 1);
-
-      // Stone foundation platform for Bell Tower
-      const cx = baseX + 6;
+      const cx = Math.round(baseX + 4 * s);
       ctx.fillStyle = '#3b3244';
-      ctx.fillRect(cx - 26, baseY - 20, 52, 7);
-      ctx.fillStyle = '#5c4e66';
-      ctx.fillRect(cx - 24, baseY - 20, 48, 2);
-      ctx.fillStyle = '#241d2b';
-      ctx.fillRect(cx - 8, baseY - 18, 16, 5); // steps
+      ctx.fillRect(Math.round(cx - 24 * s), Math.round(baseY - 18 * s), Math.round(48 * s), Math.round(7 * s));
 
-      // 5 Pagoda Stories with 16-bit shading, lacquer trim & warm shoji windows
       const tiers = [
-        { y: baseY - 31, w: 38, roofW: 52 },
-        { y: baseY - 44, w: 32, roofW: 46 },
-        { y: baseY - 57, w: 26, roofW: 40 },
-        { y: baseY - 70, w: 20, roofW: 34 },
-        { y: baseY - 83, w: 14, roofW: 28 },
+        { y: baseY - 29 * s, w: 36 * s, roofW: 50 * s },
+        { y: baseY - 41 * s, w: 30 * s, roofW: 44 * s },
+        { y: baseY - 53 * s, w: 24 * s, roofW: 38 * s },
+        { y: baseY - 65 * s, w: 18 * s, roofW: 32 * s },
+        { y: baseY - 77 * s, w: 13 * s, roofW: 26 * s },
       ];
 
       tiers.forEach((t, i) => {
-        // Dark timber core
+        const ty = Math.round(t.y);
+        const tw = Math.round(t.w);
+        const rw = Math.round(t.roofW);
+        const th = Math.max(7, Math.round(10 * s));
+
         ctx.fillStyle = '#261424';
-        ctx.fillRect(cx - t.w / 2, t.y, t.w, 11);
-
-        // Red-lacquer pillar accents & sunlit right edge
+        ctx.fillRect(cx - Math.floor(tw / 2), ty, tw, th);
         ctx.fillStyle = '#6b2024';
-        ctx.fillRect(cx - t.w / 2 + 1, t.y + 1, 3, 9);
-        ctx.fillRect(cx + t.w / 2 - 4, t.y + 1, 3, 9);
+        ctx.fillRect(cx - Math.floor(tw / 2) + 1, ty + 1, 2, th - 2);
         ctx.fillStyle = '#a8382c';
-        ctx.fillRect(cx + t.w / 2 - 2, t.y + 1, 2, 9);
-
-        // Balcony rail
+        ctx.fillRect(cx + Math.floor(tw / 2) - 2, ty + 1, 2, th - 2);
         ctx.fillStyle = '#b45309';
-        ctx.fillRect(cx - t.w / 2 - 2, t.y + 8, t.w + 4, 2);
+        ctx.fillRect(cx - Math.floor(tw / 2) - 1, ty + th - 2, tw + 2, 2);
 
-        // Sweeping curved pagoda roof (3-tone slate + gold trim)
         ctx.fillStyle = '#140c1c';
-        ctx.fillRect(cx - t.roofW / 2, t.y - 3, t.roofW, 4);
-        ctx.fillRect(cx - t.roofW / 2 + 4, t.y - 5, t.roofW - 8, 2);
-        // Upturned eaves tips
-        ctx.fillRect(cx - t.roofW / 2 - 3, t.y - 5, 4, 3);
-        ctx.fillRect(cx + t.roofW / 2 - 1, t.y - 5, 4, 3);
+        ctx.fillRect(cx - Math.floor(rw / 2), ty - 3, rw, 4);
+        ctx.fillRect(cx - Math.floor(rw / 2) + 3, ty - 5, rw - 6, 2);
+        ctx.fillRect(cx - Math.floor(rw / 2) - 2, ty - 4, 3, 2);
+        ctx.fillRect(cx + Math.floor(rw / 2) - 1, ty - 4, 3, 2);
 
-        // Roof tile highlight
-        ctx.fillStyle = '#3b2848';
-        ctx.fillRect(cx - t.roofW / 2 + 5, t.y - 4, t.roofW - 10, 1);
-
-        // Gleaming gold roof trim
         ctx.fillStyle = '#f59e0b';
-        ctx.fillRect(cx - t.roofW / 2 - 2, t.y - 3, t.roofW + 4, 1);
-        ctx.fillStyle = '#fde047';
-        ctx.fillRect(cx - t.roofW / 2 - 2, t.y - 4, 2, 1);
-        ctx.fillRect(cx + t.roofW / 2, t.y - 4, 2, 1);
+        ctx.fillRect(cx - Math.floor(rw / 2) - 1, ty - 3, rw + 2, 1);
 
-        // Warm glowing shoji windows with subtle flicker
         const flicker = ((frameTick >> 3) + i * 2) % 5 !== 0;
-        const glowColor = flicker ? '#fef08a' : '#fbbf24';
-        ctx.fillStyle = 'rgba(253, 224, 71, 0.28)';
-        ctx.fillRect(cx - 4, t.y + 2, 8, 6);
-        ctx.fillStyle = glowColor;
-        ctx.fillRect(cx - 2, t.y + 3, 4, 4);
+        ctx.fillStyle = flicker ? '#fef08a' : '#fbbf24';
+        ctx.fillRect(cx - 2, ty + 3, 4, 4);
       });
 
-      // Ornate Golden Spire (Sorin)
+      const spireTop = Math.round(baseY - 98 * s);
       ctx.fillStyle = '#180e20';
-      ctx.fillRect(cx - 1, baseY - 106, 3, 20);
-      ctx.fillStyle = '#d97706';
-      ctx.fillRect(cx, baseY - 106, 1, 19);
-      for (let r = 0; r < 4; r++) {
-        ctx.fillStyle = '#fde047';
-        ctx.fillRect(cx - 3, baseY - 101 + r * 3, 7, 1);
+      ctx.fillRect(cx - 1, spireTop, 3, Math.round(18 * s));
+      ctx.fillStyle = '#fde047';
+      for (let r = 0; r < 3; r++) {
+        ctx.fillRect(cx - 2, spireTop + 4 + r * 3, 5, 1);
       }
-      // Glowing jewel orb at very top
-      const orbGlow = (frameTick >> 3) % 2 === 0;
-      ctx.fillStyle = orbGlow ? '#ffffff' : '#fde047';
-      ctx.fillRect(cx - 1, baseY - 109, 3, 3);
-
-      // Foreground maple tree
-      drawMapleTree(baseX - 48, baseY + 4, 1.35, 2);
+      ctx.fillStyle = (frameTick >> 3) % 2 === 0 ? '#ffffff' : '#fde047';
+      ctx.fillRect(cx - 1, spireTop - 2, 3, 3);
     }
 
-    // Detailed 16-bit Whirl Islands + Animated Ocean Whirlpools (Right)
     function drawWhirlIslands16(baseX, baseY, frameTick) {
-      // Main rocky island mass (4-tone 16-bit rock shading)
-      // Shadow base
+      const s = isPortrait ? 0.72 : 1;
       ctx.fillStyle = '#0c162e';
-      ctx.fillRect(baseX - 64, baseY - 10, 126, 16);
-      // Left spire
-      ctx.fillRect(baseX - 50, baseY - 24, 42, 16);
-      ctx.fillRect(baseX - 42, baseY - 38, 26, 16);
-      ctx.fillRect(baseX - 35, baseY - 48, 12, 12);
-      // Right main cliff spire
-      ctx.fillRect(baseX - 4, baseY - 32, 56, 24);
-      ctx.fillRect(baseX + 8, baseY - 48, 36, 18);
-      ctx.fillRect(baseX + 16, baseY - 60, 20, 14);
-      ctx.fillRect(baseX + 22, baseY - 68, 8, 10);
+      ctx.fillRect(Math.round(baseX - 58 * s), Math.round(baseY - 9 * s), Math.round(116 * s), Math.round(15 * s));
+      ctx.fillRect(Math.round(baseX - 46 * s), Math.round(baseY - 22 * s), Math.round(38 * s), Math.round(15 * s));
+      ctx.fillRect(Math.round(baseX - 38 * s), Math.round(baseY - 35 * s), Math.round(24 * s), Math.round(15 * s));
+      ctx.fillRect(Math.round(baseX - 32 * s), Math.round(baseY - 44 * s), Math.round(11 * s), Math.round(11 * s));
 
-      // Midtone rock facets
+      ctx.fillRect(Math.round(baseX - 4 * s), Math.round(baseY - 30 * s), Math.round(52 * s), Math.round(22 * s));
+      ctx.fillRect(Math.round(baseX + 7 * s), Math.round(baseY - 44 * s), Math.round(34 * s), Math.round(17 * s));
+      ctx.fillRect(Math.round(baseX + 14 * s), Math.round(baseY - 56 * s), Math.round(18 * s), Math.round(13 * s));
+      ctx.fillRect(Math.round(baseX + 20 * s), Math.round(baseY - 63 * s), Math.round(7 * s), Math.round(9 * s));
+
       ctx.fillStyle = '#1d325c';
-      ctx.fillRect(baseX - 46, baseY - 23, 20, 12);
-      ctx.fillRect(baseX - 38, baseY - 37, 14, 14);
-      ctx.fillRect(baseX - 33, baseY - 47, 6, 10);
-      ctx.fillRect(baseX, baseY - 31, 26, 20);
-      ctx.fillRect(baseX + 10, baseY - 47, 18, 16);
-      ctx.fillRect(baseX + 17, baseY - 59, 10, 12);
+      ctx.fillRect(Math.round(baseX - 42 * s), Math.round(baseY - 21 * s), Math.round(18 * s), Math.round(11 * s));
+      ctx.fillRect(Math.round(baseX), Math.round(baseY - 29 * s), Math.round(24 * s), Math.round(18 * s));
+      ctx.fillRect(Math.round(baseX + 9 * s), Math.round(baseY - 43 * s), Math.round(16 * s), Math.round(15 * s));
 
-      // Lighter rock highlights facing the moon
       ctx.fillStyle = '#4c6d9e';
-      ctx.fillRect(baseX - 35, baseY - 48, 3, 12);
-      ctx.fillRect(baseX - 42, baseY - 38, 3, 14);
-      ctx.fillRect(baseX + 22, baseY - 68, 3, 10);
-      ctx.fillRect(baseX + 16, baseY - 60, 3, 14);
-      ctx.fillRect(baseX + 8, baseY - 48, 3, 18);
-      ctx.fillRect(baseX - 4, baseY - 32, 3, 20);
+      ctx.fillRect(Math.round(baseX + 20 * s), Math.round(baseY - 63 * s), 2, Math.round(9 * s));
+      ctx.fillRect(Math.round(baseX + 14 * s), Math.round(baseY - 56 * s), 2, Math.round(13 * s));
+      ctx.fillRect(Math.round(baseX - 32 * s), Math.round(baseY - 44 * s), 2, Math.round(11 * s));
 
-      // Crisp silver moonlight rim pixels
-      ctx.fillStyle = '#cbd5e1';
-      ctx.fillRect(baseX + 22, baseY - 68, 2, 5);
-      ctx.fillRect(baseX + 16, baseY - 60, 1, 9);
-      ctx.fillRect(baseX - 35, baseY - 48, 1, 7);
-
-      // Luminous Lugia Cavern Entrance
       const pulse = (frameTick >> 3) % 3;
       ctx.fillStyle = '#070f21';
-      ctx.fillRect(baseX + 14, baseY - 22, 16, 14);
+      ctx.fillRect(Math.round(baseX + 12 * s), Math.round(baseY - 20 * s), Math.round(14 * s), Math.round(13 * s));
       ctx.fillStyle = pulse === 0 ? '#0284c7' : '#38bdf8';
-      ctx.fillRect(baseX + 16, baseY - 20, 12, 11);
+      ctx.fillRect(Math.round(baseX + 14 * s), Math.round(baseY - 18 * s), Math.round(10 * s), Math.round(10 * s));
       ctx.fillStyle = pulse === 1 ? '#e0f2fe' : '#bae6fd';
-      ctx.fillRect(baseX + 19, baseY - 17, 6, 7);
+      ctx.fillRect(Math.round(baseX + 16 * s), Math.round(baseY - 15 * s), Math.round(6 * s), Math.round(6 * s));
 
-      // Animated pixel sea foam lapping the base of the cliffs
-      const foamShift = (frameTick >> 2) % 6;
-      ctx.fillStyle = '#bae6fd';
-      ctx.fillRect(baseX - 66 + (foamShift % 3), baseY + 4, 130, 2);
-      ctx.fillStyle = '#ffffff';
-      for (let fx = baseX - 60; fx < baseX + 56; fx += 14) {
-        ctx.fillRect(fx + foamShift, baseY + 3, 7, 1);
-      }
-
-      // Animated 16-bit Ocean Whirlpools in front of the islands!
-      const wpX = baseX - 36;
-      const wpY = baseY + 18;
+      // Animated whirlpool
+      const wpX = Math.round(baseX - 30 * s);
+      const wpY = Math.round(baseY + 16 * s);
       const wpPhase = (frameTick >> 1) % 8;
-      drawPixelEllipse(ctx, wpX, wpY, 22, 6, '#132a54');
-      drawPixelEllipse(ctx, wpX, wpY, 15, 4, '#254c8a');
-      drawPixelEllipse(ctx, wpX, wpY, 7, 2, '#09152e');
+      drawPixelEllipse(ctx, wpX, wpY, Math.round(20 * s), Math.round(5 * s), '#132a54');
+      drawPixelEllipse(ctx, wpX, wpY, Math.round(13 * s), Math.round(3 * s), '#254c8a');
+      drawPixelEllipse(ctx, wpX, wpY, Math.round(6 * s), 2, '#09152e');
 
-      // Rotating foam arcs on the whirlpool
       ctx.fillStyle = '#e0f2fe';
-      const arcOffset = Math.floor(Math.cos(wpPhase * 0.78) * 12);
-      ctx.fillRect(wpX + arcOffset - 4, wpY - 3, 9, 1);
-      ctx.fillRect(wpX - arcOffset - 4, wpY + 3, 9, 1);
-      ctx.fillStyle = '#7dd3fc';
-      ctx.fillRect(wpX - arcOffset - 6, wpY - 1, 6, 1);
-      ctx.fillRect(wpX + arcOffset + 2, wpY + 1, 6, 1);
+      const arcOffset = Math.floor(Math.cos(wpPhase * 0.78) * 10 * s);
+      ctx.fillRect(wpX + arcOffset - 3, wpY - 2, Math.round(8 * s), 1);
+      ctx.fillRect(wpX - arcOffset - 3, wpY + 2, Math.round(8 * s), 1);
     }
 
     let animId = 0;
@@ -476,18 +385,17 @@ export default function HgssPixelBackground({ theme = 'dual' }) {
 
     function render(now) {
       animId = requestAnimationFrame(render);
-      // ~30 FPS for fluid 16-bit motion while keeping pixels crisp
       if (now - lastTime < 33) return;
       lastTime = now;
       tick++;
 
-      // 1. Pre-rendered 16-bit Bayer-dithered sky
+      // 1. Sky
       ctx.drawImage(skyCanvas, 0, 0);
 
-      // 2. Twinkling 16-bit stars & 4-point diamond sparkles
+      // 2. Stars
       for (const s of stars) {
-        if (theme === 'hg' && s.y > 48) continue;
-        if (theme === 'dual' && s.x < W * 0.36 && s.y > 42) continue;
+        if (theme === 'hg' && s.y > HORIZON_Y * 0.25) continue;
+        if (theme === 'dual' && s.x < W * 0.36 && s.y > HORIZON_Y * 0.22) continue;
         const blink = (tick + s.phase) % 32;
         if (blink < 5) continue;
 
@@ -497,45 +405,36 @@ export default function HgssPixelBackground({ theme = 'dual' }) {
           ctx.fillStyle = '#ffffff';
           ctx.fillRect(s.x - 1, s.y, 3, 1);
           ctx.fillRect(s.x, s.y - 1, 1, 3);
-          if (blink > 25) {
-            ctx.fillStyle = 'rgba(186, 230, 253, 0.7)';
-            ctx.fillRect(s.x - 2, s.y, 5, 1);
-            ctx.fillRect(s.x, s.y - 2, 1, 5);
-          }
         }
       }
 
-      // 3. 16-bit Golden Sun (HeartGold)
+      // 3. Sun (HeartGold)
+      const sunX = theme === 'hg' ? Math.round(W * 0.5) : Math.round(W * 0.23);
+      const sunY = Math.round(HORIZON_Y * 0.73);
       if (theme === 'dual' || theme === 'hg') {
-        const sunX = theme === 'hg' ? 240 : 108;
-        const sunY = 136;
         const pulse = (tick >> 3) % 2;
-
-        drawPixelCircle(ctx, sunX, sunY, 32 + pulse * 2, 'rgba(253, 186, 116, 0.16)');
-        drawPixelCircle(ctx, sunX, sunY, 24 + pulse, 'rgba(253, 224, 71, 0.28)');
-        drawPixelCircle(ctx, sunX, sunY, 17, '#fbbf24');
-        drawPixelCircle(ctx, sunX, sunY, 14, '#fde047');
-        drawPixelCircle(ctx, sunX, sunY - 1, 10, '#fef9c3');
+        const rScale = isPortrait ? 0.78 : 1;
+        drawPixelCircle(ctx, sunX, sunY, Math.round((32 + pulse * 2) * rScale), 'rgba(253, 186, 116, 0.16)');
+        drawPixelCircle(ctx, sunX, sunY, Math.round((24 + pulse) * rScale), 'rgba(253, 224, 71, 0.28)');
+        drawPixelCircle(ctx, sunX, sunY, Math.round(17 * rScale), '#fbbf24');
+        drawPixelCircle(ctx, sunX, sunY, Math.round(14 * rScale), '#fde047');
+        drawPixelCircle(ctx, sunX, sunY - 1, Math.round(10 * rScale), '#fef9c3');
       }
 
-      // 4. 16-bit Silver Full Moon (SoulSilver)
+      // 4. Moon (SoulSilver)
+      const moonX = theme === 'ss' ? Math.round(W * 0.5) : Math.round(W * 0.78);
+      const moonY = Math.round(HORIZON_Y * 0.31);
       if (theme === 'dual' || theme === 'ss') {
-        const moonX = theme === 'ss' ? 240 : 374;
-        const moonY = 58;
         const pulse = (tick >> 4) % 2;
-
-        drawPixelCircle(ctx, moonX, moonY, 26 + pulse * 2, 'rgba(186, 230, 253, 0.12)');
-        drawPixelCircle(ctx, moonX, moonY, 19, 'rgba(224, 242, 254, 0.22)');
-        drawPixelCircle(ctx, moonX, moonY, 14, '#cbd5e1');
-        drawPixelCircle(ctx, moonX - 1, moonY - 1, 12, '#f1f5f9');
-        drawPixelCircle(ctx, moonX - 2, moonY - 2, 9, '#ffffff');
-        // Shaded moon craters
-        drawPixelCircle(ctx, moonX + 3, moonY - 3, 3, '#cbd5e1');
-        drawPixelCircle(ctx, moonX - 4, moonY + 4, 2, '#cbd5e1');
-        drawPixelCircle(ctx, moonX + 5, moonY + 4, 2, '#94a3b8');
+        const rScale = isPortrait ? 0.8 : 1;
+        drawPixelCircle(ctx, moonX, moonY, Math.round((26 + pulse * 2) * rScale), 'rgba(186, 230, 253, 0.12)');
+        drawPixelCircle(ctx, moonX, moonY, Math.round(19 * rScale), 'rgba(224, 242, 254, 0.22)');
+        drawPixelCircle(ctx, moonX, moonY, Math.round(14 * rScale), '#cbd5e1');
+        drawPixelCircle(ctx, moonX - 1, moonY - 1, Math.round(12 * rScale), '#f1f5f9');
+        drawPixelCircle(ctx, moonX - 2, moonY - 2, Math.round(9 * rScale), '#ffffff');
       }
 
-      // 5. Far parallax clouds
+      // 5. Far clouds
       for (const c of clouds) {
         if (c.layer !== 0) continue;
         c.x += c.speed;
@@ -543,10 +442,10 @@ export default function HgssPixelBackground({ theme = 'dual' }) {
         drawCloud16(c);
       }
 
-      // 6. 16-bit Faceted Mountain Ranges
+      // 6. Mountains
       drawMountains();
 
-      // 7. Near parallax clouds
+      // 7. Near clouds
       for (const c of clouds) {
         if (c.layer !== 1) continue;
         c.x += c.speed;
@@ -554,9 +453,9 @@ export default function HgssPixelBackground({ theme = 'dual' }) {
         drawCloud16(c);
       }
 
-      // 8. 16-bit Animated Ocean & Johto Lake (y: HORIZON_Y..H)
+      // 8. Water
       for (let y = HORIZON_Y; y < H; y++) {
-        const depth = (y - HORIZON_Y) / (H - HORIZON_Y);
+        const depth = (y - HORIZON_Y) / Math.max(1, H - HORIZON_Y);
         for (let x = 0; x < W; x += 4) {
           let mixSS = 0;
           if (theme === 'ss') mixSS = 1;
@@ -582,25 +481,22 @@ export default function HgssPixelBackground({ theme = 'dual' }) {
           ctx.fillRect(x, y, 4, 1);
         }
 
-        // Shimmering sun & moon water reflection paths
         if (y % 2 === 0) {
-          const waveShift = Math.floor(Math.sin(tick * 0.16 + y * 0.45) * 7);
+          const waveShift = Math.floor(Math.sin(tick * 0.16 + y * 0.45) * 6);
           if (theme === 'dual' || theme === 'hg') {
-            const sx = theme === 'hg' ? 240 : 108;
-            const rw = Math.max(8, 56 - Math.floor(depth * 36));
+            const rw = Math.max(6, Math.round((isPortrait ? 34 : 56) - depth * 28));
             ctx.fillStyle = y % 4 === 0 ? '#fef08a' : '#f59e0b';
-            ctx.fillRect(sx - rw / 2 + waveShift, y, rw, 1);
+            ctx.fillRect(sunX - rw / 2 + waveShift, y, rw, 1);
           }
           if (theme === 'dual' || theme === 'ss') {
-            const mx = theme === 'ss' ? 240 : 374;
-            const rw = Math.max(6, 44 - Math.floor(depth * 28));
+            const rw = Math.max(5, Math.round((isPortrait ? 28 : 44) - depth * 22));
             ctx.fillStyle = y % 4 === 0 ? '#f1f5f9' : '#7dd3fc';
-            ctx.fillRect(mx - rw / 2 - waveShift, y, rw, 1);
+            ctx.fillRect(moonX - rw / 2 - waveShift, y, rw, 1);
           }
         }
       }
 
-      // Sparkling specular water glints
+      // Water glints
       for (const g of glints) {
         if ((tick + g.phase) % 18 > 3) continue;
         const isSS = theme === 'ss' || (theme === 'dual' && g.x > W * 0.5);
@@ -608,19 +504,21 @@ export default function HgssPixelBackground({ theme = 'dual' }) {
         ctx.fillRect(g.x, g.y, 3, 1);
       }
 
-      // 9. Iconic 16-bit Johto Landmarks
+      // 9. Landmarks positioned proportionally for both Portrait & Landscape
       if (theme === 'dual' || theme === 'hg') {
-        drawBellTower16(theme === 'hg' ? 96 : 74, HORIZON_Y + 14, tick);
+        const bx = theme === 'hg' ? Math.round(W * 0.24) : Math.round(W * 0.17);
+        drawBellTower16(bx, HORIZON_Y + 14, tick);
       }
       if (theme === 'dual' || theme === 'ss') {
-        drawWhirlIslands16(theme === 'ss' ? 384 : 406, HORIZON_Y + 14, tick);
+        const wx = theme === 'ss' ? Math.round(W * 0.76) : Math.round(W * 0.83);
+        drawWhirlIslands16(wx, HORIZON_Y + 14, tick);
       }
 
-      // 10. Foreground swaying 16-bit Johto tall grass silhouettes at bottom edges
+      // 10. Foreground swaying tall grass
       const sway = Math.floor(Math.sin(tick * 0.12) * 2);
       for (let gx = 0; gx < W; gx += 6) {
         const edgeDist = Math.min(gx, W - gx);
-        if (edgeDist > 120 && gx % 24 !== 0) continue;
+        if (edgeDist > W * 0.25 && gx % 24 !== 0) continue;
         const gh = 8 + ((gx * 11) % 14);
         ctx.fillStyle = '#090a14';
         ctx.fillRect(gx, H - gh, 3, gh);
@@ -629,7 +527,7 @@ export default function HgssPixelBackground({ theme = 'dual' }) {
         ctx.fillRect(gx + 1, H - gh + 2, 1, gh - 2);
       }
 
-      // 11. Floating 16-bit Ecruteak maple leaves & luminous silver/gold feathers
+      // 11. Floating leaves & feathers
       const leafColors = ['#ef4444', '#f97316', '#facc15', '#fb7185'];
       const featherColors = ['#ffffff', '#e2e8f0', '#bae6fd', '#fde68a'];
 
@@ -665,11 +563,11 @@ export default function HgssPixelBackground({ theme = 'dual' }) {
 
     animId = requestAnimationFrame(render);
     return () => cancelAnimationFrame(animId);
-  }, [theme]);
+  }, [theme, W, H, HORIZON_Y, isPortrait]);
 
   return (
     <div className="fixed inset-0 z-0 overflow-hidden bg-[#090a14]">
-      {/* 16-bit Pixel-Art Scenery Canvas */}
+      {/* 16-bit Responsive Pixel-Art Scenery Canvas */}
       <canvas
         ref={canvasRef}
         width={W}
@@ -678,20 +576,20 @@ export default function HgssPixelBackground({ theme = 'dual' }) {
         style={{ imageRendering: 'pixelated' }}
       />
 
-      {/* Original Animated Sprites of Ho-Oh & Lugia soaring in the sky */}
+      {/* Original Animated Sprites of Ho-Oh & Lugia (responsive size & placement) */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
         {(theme === 'dual' || theme === 'hg') && (
           <div
             className={`hgss-legendary-hooh absolute transition-all duration-500 ease-out ${
               theme === 'hg'
-                ? 'left-[6%] sm:left-[12%] top-[16%] sm:top-[20%]'
-                : 'left-[2%] sm:left-[5%] lg:left-[8%] top-[15%] sm:top-[20%]'
+                ? 'left-[4%] sm:left-[12%] top-[12%] sm:top-[20%]'
+                : 'left-[1%] sm:left-[5%] lg:left-[8%] top-[11%] sm:top-[20%]'
             }`}
           >
             <img
               src="/sprites/legendaries/ho-oh-anim.gif"
               alt="Ho-Oh"
-              className="hgss-sprite-hooh h-28 sm:h-40 lg:h-48 w-auto max-w-none"
+              className="hgss-sprite-hooh h-20 sm:h-40 lg:h-48 w-auto max-w-none opacity-85 sm:opacity-100"
               style={{ imageRendering: 'pixelated' }}
             />
           </div>
@@ -701,21 +599,21 @@ export default function HgssPixelBackground({ theme = 'dual' }) {
           <div
             className={`hgss-legendary-lugia absolute transition-all duration-500 ease-out ${
               theme === 'ss'
-                ? 'right-[6%] sm:right-[12%] top-[16%] sm:top-[20%]'
-                : 'right-[2%] sm:right-[4%] lg:right-[6%] top-[15%] sm:top-[20%]'
+                ? 'right-[4%] sm:right-[12%] top-[12%] sm:top-[20%]'
+                : 'right-[1%] sm:right-[4%] lg:right-[6%] top-[11%] sm:top-[20%]'
             }`}
           >
             <img
               src="/sprites/legendaries/lugia-anim.gif"
               alt="Lugia"
-              className="hgss-sprite-lugia h-28 sm:h-40 lg:h-48 w-auto max-w-none"
+              className="hgss-sprite-lugia h-20 sm:h-40 lg:h-48 w-auto max-w-none opacity-85 sm:opacity-100"
               style={{ imageRendering: 'pixelated' }}
             />
           </div>
         )}
       </div>
 
-      {/* Subtle Nintendo DS / 16-bit CRT scanline grid */}
+      {/* Subtle Nintendo DS / 16-bit LCD grid */}
       <div className="hgss-ds-grid absolute inset-0" />
 
       {/* Gentle vignette for crisp UI readability */}

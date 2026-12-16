@@ -1,9 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
-
-const W = 480;
-const H = 270;
+import { useEffect, useRef, useState } from 'react';
 
 const BAYER_4 = [
   [0, 8, 2, 10],
@@ -61,6 +58,19 @@ function drawWatermarkBall(ctx, cx, cy, scale, color) {
 
 export default function HgssPcBackground() {
   const canvasRef = useRef(null);
+  const [isPortrait, setIsPortrait] = useState(false);
+
+  useEffect(() => {
+    function handleResize() {
+      setIsPortrait(window.innerWidth < window.innerHeight);
+    }
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  const W = isPortrait ? 240 : 480;
+  const H = isPortrait ? 426 : 270;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -85,7 +95,6 @@ export default function HgssPcBackground() {
 
       for (let x = 0; x < W; x++) {
         const baseCol = frac > bayer4(x, y) ? PC_BLUE_BANDS[idx + 1] : PC_BLUE_BANDS[idx];
-        // Subtle vertical HGSS PC stripes (every 10px)
         const isStripe = Math.floor(x / 10) % 2 === 1;
         const col = isStripe
           ? [
@@ -99,18 +108,18 @@ export default function HgssPcBackground() {
       }
     }
 
-    // Gentle drifting Poké Ball PC watermarks (low-complexity, calm)
+    // Gentle drifting Poké Ball PC watermarks (scaled proportionally for mobile/desktop)
     const watermarks = [
-      { x: 36, y: 28, scale: 2, vx: 0.14, vy: -0.09 },
-      { x: 184, y: 120, scale: 3, vx: 0.1, vy: -0.07 },
-      { x: 342, y: 48, scale: 2, vx: 0.12, vy: -0.08 },
-      { x: 420, y: 190, scale: 2, vx: 0.13, vy: -0.09 },
-      { x: 96, y: 210, scale: 2, vx: 0.11, vy: -0.07 },
-      { x: 278, y: 228, scale: 2, vx: 0.12, vy: -0.08 },
+      { x: W * 0.08, y: H * 0.1, scale: 2, vx: 0.14, vy: -0.09 },
+      { x: W * 0.38, y: H * 0.44, scale: isPortrait ? 2 : 3, vx: 0.1, vy: -0.07 },
+      { x: W * 0.72, y: H * 0.18, scale: 2, vx: 0.12, vy: -0.08 },
+      { x: W * 0.85, y: H * 0.7, scale: 2, vx: 0.13, vy: -0.09 },
+      { x: W * 0.2, y: H * 0.78, scale: 2, vx: 0.11, vy: -0.07 },
+      { x: W * 0.58, y: H * 0.84, scale: 2, vx: 0.12, vy: -0.08 },
     ];
 
     // Subtle twinkling PC data sparkles
-    const sparkles = Array.from({ length: 24 }, (_, i) => ({
+    const sparkles = Array.from({ length: isPortrait ? 18 : 24 }, (_, i) => ({
       x: (i * 67 + 23) % W,
       y: (i * 41 + 15) % H,
       phase: (i * 9) % 36,
@@ -167,7 +176,7 @@ export default function HgssPcBackground() {
 
     animId = requestAnimationFrame(render);
     return () => cancelAnimationFrame(animId);
-  }, []);
+  }, [W, H, isPortrait]);
 
   return (
     <div className="fixed inset-0 z-0 overflow-hidden bg-[#1e66c6]">

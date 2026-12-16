@@ -1323,18 +1323,18 @@ function EditTimeContent() {
       {/* Fundo animado 16-bit minimalista do PC de Bill (HGSS) */}
       <HgssPcBackground />
 
-      <div className="relative z-10 mx-auto max-w-7xl space-y-7">
+      <div className="relative z-10 mx-auto max-w-7xl space-y-5 sm:space-y-7">
         {/* TOP PC COMMAND BAR ("Move Pokémon" style from referencia.jpg) */}
-        <header className="hgss-pc-topbar px-4 py-3.5 sm:px-6 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+        <header className="hgss-pc-topbar px-3.5 py-3 sm:px-6 sm:py-3.5 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3 sm:gap-4">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-4 min-w-0">
             <button
               type="button"
               onClick={() => router.push('/home')}
-              className="hgss-pc-btn-cream px-3.5 py-2 font-pixel-title text-[10px] uppercase cursor-pointer"
+              className="hgss-pc-btn-cream px-3 py-2 font-pixel-title text-[9px] sm:text-[10px] uppercase cursor-pointer shrink-0"
             >
               ← EXIT
             </button>
-            <div className="flex-1 min-w-[200px]">
+            <div className="flex-1 min-w-0">
               <label
                 htmlFor="team-name-input"
                 className="font-pixel-title text-[9px] sm:text-[10px] tracking-widest uppercase flex items-center gap-1.5 text-[#585450]"
@@ -1411,7 +1411,7 @@ function EditTimeContent() {
               type="button"
               disabled={savingTime}
               onClick={handleSaveTeam}
-              className="hgss-pc-btn-red px-5 py-2.5 font-pixel-title text-[10px] sm:text-xs uppercase tracking-wider disabled:opacity-50 cursor-pointer"
+              className="hgss-pc-btn-red w-full sm:w-auto px-5 py-2.5 font-pixel-title text-[10px] sm:text-xs uppercase tracking-wider disabled:opacity-50 cursor-pointer"
             >
               {savingTime ? 'SALVANDO...' : 'SALVAR TIME'}
             </button>
@@ -1455,7 +1455,7 @@ function EditTimeContent() {
             )}
 
             {/* 6 SLOTS DO TIME (PARTY TRAY — COM ANIMAÇÃO COMPLETA DOS POKÉMON) */}
-            <section className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+            <section className="grid grid-cols-2 gap-2.5 sm:gap-4 sm:grid-cols-3 lg:grid-cols-6">
               {slots.map((poke, idx) => {
                 const isSelected = activeSlotIndex === idx;
 
@@ -1465,7 +1465,7 @@ function EditTimeContent() {
                       key={idx}
                       type="button"
                       onClick={() => handleSlotClick(idx)}
-                      className={`hgss-pc-slot-empty flex min-h-56 flex-col items-center justify-center gap-2.5 p-4 text-center cursor-pointer ${
+                      className={`hgss-pc-slot-empty flex min-h-44 sm:min-h-56 flex-col items-center justify-center gap-2 p-3 sm:p-4 text-center cursor-pointer ${
                         isSelected ? 'ring-4 ring-[#e05058] bg-[#fffef5]' : ''
                       }`}
                     >
@@ -1500,7 +1500,7 @@ function EditTimeContent() {
                     tabIndex={0}
                     onClick={() => handleSlotClick(idx)}
                     onKeyDown={(e) => e.key === 'Enter' && handleSlotClick(idx)}
-                    className={`hgss-pc-slot flex min-h-56 flex-col justify-between p-3 cursor-pointer ${
+                    className={`hgss-pc-slot flex min-h-44 sm:min-h-56 flex-col justify-between p-2.5 sm:p-3 cursor-pointer ${
                       isSelected ? 'hgss-pc-slot-active' : ''
                     }`}
                   >
@@ -1520,7 +1520,7 @@ function EditTimeContent() {
 
                     {/* Sprite animado completo do Pokémon no time */}
                     <div className="flex flex-col items-center text-center my-1">
-                      <div className="flex h-28 w-28 items-center justify-center">
+                      <div className="flex h-20 w-20 sm:h-28 sm:w-28 items-center justify-center">
                         {animatedSpriteUrl && (
                           <img
                             src={animatedSpriteUrl}
@@ -1535,7 +1535,7 @@ function EditTimeContent() {
                                 e.currentTarget.src = fallbackHgssUrl;
                               }
                             }}
-                            className="h-24 w-24 object-contain"
+                            className="h-18 w-18 sm:h-24 sm:w-24 object-contain"
                             style={{ imageRendering: 'pixelated' }}
                           />
                         )}
@@ -1579,17 +1579,17 @@ function EditTimeContent() {
             {!syncingPokemon && panelMode === 'picker' && activeSlotIndex !== null && (
               <section className="hgss-pc-panel p-4 sm:p-6 space-y-5">
                 {/* Banner Scenic Meadow ("BOX 3" header) */}
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-2 flex-1 min-w-[240px]">
-                    <span className="hgss-pc-btn-cream px-2.5 py-2 font-pixel-title text-[10px] select-none">
+                <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2.5 sm:gap-3">
+                  <div className="flex items-center gap-1.5 sm:gap-2 flex-1 min-w-0">
+                    <span className="hgss-pc-btn-cream px-2 sm:px-2.5 py-2 font-pixel-title text-[9px] sm:text-[10px] select-none shrink-0">
                       ◀
                     </span>
-                    <div className="hgss-pc-box-banner flex-1 px-4 py-2 text-center">
-                      <h2 className="font-pixel-title text-xs sm:text-sm text-white tracking-wider">
+                    <div className="hgss-pc-box-banner flex-1 px-2.5 sm:px-4 py-2 text-center min-w-0">
+                      <h2 className="font-pixel-title text-[10px] sm:text-sm text-white tracking-wider truncate">
                         BOX HGSS • SLOT {activeSlotIndex + 1}
                       </h2>
                     </div>
-                    <span className="hgss-pc-btn-cream px-2.5 py-2 font-pixel-title text-[10px] select-none">
+                    <span className="hgss-pc-btn-cream px-2 sm:px-2.5 py-2 font-pixel-title text-[9px] sm:text-[10px] select-none shrink-0">
                       ▶
                     </span>
                   </div>
@@ -1600,7 +1600,7 @@ function EditTimeContent() {
                       setPanelMode(null);
                       setActiveSlotIndex(null);
                     }}
-                    className="hgss-pc-btn-cream px-4 py-2 font-pixel-title text-[10px] uppercase cursor-pointer"
+                    className="hgss-pc-btn-cream w-full sm:w-auto px-4 py-2 font-pixel-title text-[10px] uppercase cursor-pointer"
                   >
                     Fechar
                   </button>
@@ -1669,21 +1669,21 @@ function EditTimeContent() {
                 </div>
 
                 {/* Grade Verde Gramado do PC Box (mantendo os sprites HGSS já utilizados!) */}
-                <div className="hgss-pc-box-grass p-4 sm:p-5">
-                  <div className="grid max-h-[680px] min-h-[420px] grid-cols-2 gap-4 overflow-y-auto pr-1.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+                <div className="hgss-pc-box-grass p-2.5 sm:p-5">
+                  <div className="grid max-h-[58vh] sm:max-h-[680px] min-h-[280px] sm:min-h-[420px] grid-cols-2 gap-2.5 sm:gap-4 overflow-y-auto pr-1 sm:pr-1.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
                     {filteredCatalog.map((poke) => (
                       <div
                         key={poke.id}
-                        className="hgss-pc-box-cell flex flex-col items-center justify-between gap-2.5 p-3.5 text-center"
+                        className="hgss-pc-box-cell flex flex-col items-center justify-between gap-2 p-2.5 sm:p-3.5 text-center"
                       >
-                        <span className="font-pixel-title text-[10px] text-[#686258]">
+                        <span className="font-pixel-title text-[9px] sm:text-[10px] text-[#686258]">
                           No.{String(poke.id).padStart(3, '0')}
                         </span>
                         <img
                           src={getHgssSprite(poke.id, pickerShinyPreview)}
                           alt={poke.name}
                           loading="lazy"
-                          className="h-24 w-24 object-contain"
+                          className="h-18 w-18 sm:h-24 sm:w-24 object-contain"
                           style={{ imageRendering: 'pixelated' }}
                         />
                         <div className="w-full">
@@ -1744,7 +1744,7 @@ function EditTimeContent() {
 
                   {/* Centro: Animação Completa do Pokémon */}
                   <div className="lg:col-span-3 flex flex-col items-center justify-center">
-                    <div className="flex h-36 w-36 items-center justify-center">
+                    <div className="flex h-28 w-28 sm:h-36 sm:w-36 items-center justify-center">
                       <img
                         key={`${activePokemon.id_api}-${Boolean(activePokemon.isShiny)}`}
                         src={getAnimatedPokemonSprite(
@@ -1771,7 +1771,7 @@ function EditTimeContent() {
                             e.currentTarget.src = fbHgss;
                           }
                         }}
-                        className="h-32 w-32 object-contain"
+                        className="h-24 w-24 sm:h-32 sm:w-32 object-contain"
                         style={{ imageRendering: 'pixelated' }}
                       />
                     </div>
@@ -2068,11 +2068,11 @@ function EditTimeContent() {
                           </div>
 
                           <div
-                            className={`flex items-center gap-3 ${
+                            className={`flex items-center gap-2 sm:gap-3 ${
                               isBaseMode ? 'lg:col-span-10' : 'lg:col-span-6'
                             }`}
                           >
-                            <span className="w-11 text-right font-pixel-title text-xs text-[#262432]">
+                            <span className="w-9 sm:w-11 text-right font-pixel-title text-[10px] sm:text-xs text-[#262432]">
                               {displayedValue}
                             </span>
                             <div className="h-4 flex-1 overflow-hidden bg-[#d6ceb6] border-2 border-[#585450]">
@@ -2081,7 +2081,7 @@ function EditTimeContent() {
                                 className={`h-full transition-all duration-300 ${colorClass}`}
                               />
                             </div>
-                            <span className="w-14 text-right font-pixel-title text-[8px] text-[#686258]">
+                            <span className="w-11 sm:w-14 text-right font-pixel-title text-[8px] text-[#686258]">
                               {isBaseMode ? 'BASE' : `LV.${currentLevel}`}
                             </span>
                           </div>
@@ -2161,7 +2161,7 @@ function EditTimeContent() {
                   </div>
 
                   {/* 4 Slots de Movimentos Selecionados */}
-                  <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
                     {Array.from({ length: 4 }).map((_, mIdx) => {
                       const chosenMove = (activePokemon.selectedMoves || [])[mIdx];
                       const chosenMeta = chosenMove ? moveMetaCache[chosenMove] : null;

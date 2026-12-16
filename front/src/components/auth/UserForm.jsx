@@ -125,7 +125,7 @@ export default function UserForm() {
             />
           </div>
 
-          <h1 className="font-pixel-title text-xl sm:text-3xl md:text-4xl leading-relaxed tracking-wider flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
+          <h1 className="font-pixel-title text-lg sm:text-3xl md:text-4xl leading-relaxed tracking-wider flex flex-wrap items-center justify-center gap-x-2.5 sm:gap-x-3 gap-y-1.5">
             <span className="hgss-title-main">Team Builder</span>
             <span className="inline-flex items-center">
               <span className="hgss-text-hg">HG</span>
@@ -134,12 +134,12 @@ export default function UserForm() {
           </h1>
 
           {/* Metallic Gold-to-Silver Pixel Divider */}
-          <div className="hgss-title-bar w-64 sm:w-96 mt-3" />
+          <div className="hgss-title-bar w-52 max-w-[82vw] sm:w-96 mt-2.5 sm:mt-3" />
         </div>
       </header>
 
       {/* CENTER REGISTRATION DIALOG (GEN IV POKÉGEAR / TRAINER CARD STYLE) */}
-      <section className="relative z-10 w-full max-w-md my-6">
+      <section className="relative z-10 w-full max-w-md my-4 sm:my-6 px-0.5 sm:px-0">
         <div className="hgss-window">
           {/* Top Bar */}
           <div className="hgss-window-header px-4 py-3 flex items-center justify-between">
@@ -159,8 +159,8 @@ export default function UserForm() {
           </div>
 
           {/* Dialog Body */}
-          <div className="p-5 sm:p-6">
-            <p className="font-pixel-body text-xl sm:text-2xl text-[#3c3a4d] mb-5 leading-snug border-b-2 border-dashed border-[#c9c3ad] pb-3">
+          <div className="p-4 sm:p-6">
+            <p className="font-pixel-body text-lg sm:text-2xl text-[#3c3a4d] mb-4 sm:mb-5 leading-snug border-b-2 border-dashed border-[#c9c3ad] pb-2.5 sm:pb-3">
               Crie sua conta para montar seus times de Johto!
             </p>
 

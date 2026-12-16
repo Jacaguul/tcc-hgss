@@ -367,8 +367,8 @@ export default function Home() {
                   </div>
 
                   {/* Slots da Party (6 Pokémon) */}
-                  <div className="p-3 space-y-2.5">
-                    <div className="grid grid-cols-6 gap-1.5 bg-[#2b362e]/10 p-2 border-2 border-[#c9c3ad]">
+                  <div className="p-2.5 sm:p-3 space-y-2.5">
+                    <div className="grid grid-cols-6 gap-1 sm:gap-1.5 bg-[#2b362e]/10 p-1.5 sm:p-2 border-2 border-[#c9c3ad]">
                       {Array.from({ length: 6 }).map((_, idx) => {
                         const poke = pokemons[idx];
                         const spriteUrl = getPokemonSprite(poke);
@@ -377,13 +377,13 @@ export default function Home() {
                           <div
                             key={idx}
                             title={poke ? getPokemonName(poke, idx) : 'Slot vazio'}
-                            className="hgss-party-slot flex h-11 items-center justify-center"
+                            className="hgss-party-slot flex h-10 sm:h-11 items-center justify-center"
                           >
                             {spriteUrl ? (
                               <img
                                 src={spriteUrl}
                                 alt={getPokemonName(poke, idx)}
-                                className="h-9 w-9 object-contain"
+                                className="h-8 w-8 sm:h-9 sm:w-9 object-contain"
                                 style={{ imageRendering: 'pixelated' }}
                               />
                             ) : (
@@ -397,18 +397,18 @@ export default function Home() {
                     </div>
 
                     {/* Ações: Editar e Excluir */}
-                    <div className="flex items-center justify-end gap-2.5">
+                    <div className="flex items-center justify-end gap-2 sm:gap-2.5">
                       <button
                         type="button"
                         onClick={() => handleEditarTime(time.id)}
-                        className="hgss-btn-emerald px-3.5 py-1.5 font-pixel-title text-[9px] tracking-wider uppercase cursor-pointer"
+                        className="hgss-btn-emerald flex-1 sm:flex-none px-3.5 py-2 sm:py-1.5 font-pixel-title text-[9px] tracking-wider uppercase cursor-pointer"
                       >
                         Editar
                       </button>
                       <button
                         type="button"
                         onClick={() => setTimeParaExcluir(time)}
-                        className="hgss-btn-danger px-3.5 py-1.5 font-pixel-title text-[9px] tracking-wider uppercase cursor-pointer"
+                        className="hgss-btn-danger flex-1 sm:flex-none px-3.5 py-2 sm:py-1.5 font-pixel-title text-[9px] tracking-wider uppercase cursor-pointer"
                       >
                         Excluir
                       </button>
@@ -473,19 +473,19 @@ export default function Home() {
                   </div>
                 </div>
 
-                <div className="flex justify-end gap-3 pt-2">
+                <div className="flex flex-col-reverse sm:flex-row justify-end gap-2.5 sm:gap-3 pt-2">
                   <button
                     type="button"
                     disabled={criando}
                     onClick={() => setModalCriarAberto(false)}
-                    className="hgss-btn-secondary px-4 py-2.5 font-pixel-title text-[10px] uppercase cursor-pointer disabled:opacity-50"
+                    className="hgss-btn-secondary w-full sm:w-auto px-4 py-2.5 font-pixel-title text-[10px] uppercase cursor-pointer disabled:opacity-50"
                   >
                     Cancelar
                   </button>
                   <button
                     type="submit"
                     disabled={criando || !novoNomeTime.trim()}
-                    className="hgss-btn-primary px-4 py-2.5 font-pixel-title text-[10px] uppercase cursor-pointer disabled:opacity-50"
+                    className="hgss-btn-primary w-full sm:w-auto px-4 py-2.5 font-pixel-title text-[10px] uppercase cursor-pointer disabled:opacity-50"
                   >
                     {criando ? 'Criando...' : 'Confirmar'}
                   </button>
@@ -518,12 +518,12 @@ export default function Home() {
                 ? Essa ação removerá o time permanentemente.
               </p>
 
-              <div className="mt-6 flex justify-end gap-3">
+              <div className="mt-6 flex flex-col-reverse sm:flex-row justify-end gap-2.5 sm:gap-3">
                 <button
                   type="button"
                   disabled={excluindo}
                   onClick={() => setTimeParaExcluir(null)}
-                  className="hgss-btn-secondary px-4 py-2.5 font-pixel-title text-[10px] uppercase cursor-pointer disabled:opacity-50"
+                  className="hgss-btn-secondary w-full sm:w-auto px-4 py-2.5 font-pixel-title text-[10px] uppercase cursor-pointer disabled:opacity-50"
                 >
                   Cancelar
                 </button>
@@ -531,7 +531,7 @@ export default function Home() {
                   type="button"
                   disabled={excluindo}
                   onClick={handleConfirmarExclusao}
-                  className="hgss-btn-danger px-4 py-2.5 font-pixel-title text-[10px] uppercase cursor-pointer disabled:opacity-50"
+                  className="hgss-btn-danger w-full sm:w-auto px-4 py-2.5 font-pixel-title text-[10px] uppercase cursor-pointer disabled:opacity-50"
                 >
                   {excluindo ? 'Excluindo...' : 'Sim, excluir'}
                 </button>
